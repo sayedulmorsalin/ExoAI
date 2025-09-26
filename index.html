@@ -1,1751 +1,1646 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Exoplanet Explorer</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+      rel="stylesheet"
+    />
     <style>
-        body {
-            background-color: #f9fafb;
-            padding: 2rem;
-            position: relative;
-        }
-        .card {
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-        }
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-        }
-        .filter-btn {
-            transition: all 0.3s ease;
-        }
-        .filter-btn.active {
-            background-color: #4f46e5;
-            color: white;
-        }
-        .search-box {
-            max-width: 400px;
-        }
-        /* FAB Styles */
-        .fab {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #6e8efb, #a777e3);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            z-index: 1000;
-        }
-        .fab:hover {
-            transform: scale(1.1);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-        }
-        .fab i {
-            font-size: 24px;
-            color: white;
-        }
-        /* Chatbot Modal */
-        .chatbot-modal {
-            position: fixed;
-            bottom: 100px;
-            right: 30px;
-            width: 350px;
-            height: 450px;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-            display: none;
-            flex-direction: column;
-            z-index: 999;
-            overflow: hidden;
-        }
-        .chatbot-header {
-            background: linear-gradient(135deg, #6e8efb, #a777e3);
-            color: white;
-            padding: 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .chatbot-messages {
-            flex: 1;
-            padding: 15px;
-            overflow-y: auto;
-            background-color: #f5f5f5;
-        }
-        .chatbot-input {
-            display: flex;
-            padding: 10px;
-            border-top: 1px solid #eee;
-        }
-        .chatbot-input input {
-            flex: 1;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 20px;
-            outline: none;
-        }
-        .chatbot-input button {
-            margin-left: 10px;
-            background: linear-gradient(135deg, #6e8efb, #a777e3);
-            color: white;
-            border: none;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            cursor: pointer;
-        }
-        .message {
-            margin-bottom: 15px;
-            padding: 10px 15px;
-            border-radius: 18px;
-            max-width: 80%;
-        }
-        .bot-message {
-            background-color: #e6e6e6;
-            align-self: flex-start;
-            border-bottom-left-radius: 5px;
-        }
-        .user-message {
-            background-color: #6e8efb;
-            color: white;
-            align-self: flex-end;
-            margin-left: auto;
-            border-bottom-right-radius: 5px;
-        }
-        .close-chat {
-            background: none;
-            border: none;
-            color: white;
-            font-size: 20px;
-            cursor: pointer;
-        }
-        .exoplanet-image {
-            height: 200px;
-            object-fit: cover;
-            border-top-left-radius: 0.5rem;
-            border-top-right-radius: 0.5rem;
-        }
-        .card-body {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-        .card-title {
-            font-weight: bold;
-            font-size: 1.2rem;
-            margin-bottom: 0.5rem;
-        }
-        .card-text {
-            flex: 1;
-            margin-bottom: 1rem;
-            font-size: 0.9rem;
-        }
-        .card-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.75rem 1rem;
-            background-color: rgba(0, 0, 0, 0.03);
-            border-top: 1px solid rgba(0, 0, 0, 0.125);
-        }
-        .distance-badge {
-            background-color: #e2e8f0;
-            padding: 0.25rem 0.5rem;
-            border-radius: 1rem;
-            font-size: 0.75rem;
-            font-weight: 500;
-        }
-        /* Detail Page Styles */
-        .detail-page {
-            display: none;
-            padding: 2rem;
-            background-color: #f9fafb;
-        }
-        .detail-header {
-            display: flex;
-            align-items: center;
-            gap: 2rem;
-            margin-bottom: 2rem;
-        }
-        .detail-image {
-            width: 400px;
-            height: 400px;
-            object-fit: cover;
-            border-radius: 1rem;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-        }
-        .detail-info {
-            flex: 1;
-        }
-        .detail-title {
-            font-size: 2.5rem;
-            font-weight: bold;
-            margin-bottom: 0.5rem;
-            color: #1e40af;
-        }
-        .detail-subtitle {
-            font-size: 1.2rem;
-            color: #6b7280;
-            margin-bottom: 1.5rem;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-        .stat-card {
-            background: white;
-            padding: 1.5rem;
-            border-radius: 1rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-            transition: transform 0.3s ease;
-        }
-        .stat-card:hover {
-            transform: translateY(-5px);
-        }
-        .stat-value {
-            font-size: 1.8rem;
-            font-weight: bold;
-            color: #1e40af;
-            margin-bottom: 0.5rem;
-        }
-        .stat-label {
-            font-size: 0.9rem;
-            color: #6b7280;
-        }
-        .description-section {
-            background: white;
-            padding: 2rem;
-            border-radius: 1rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-            margin-bottom: 2rem;
-        }
-        .section-title {
-            font-size: 1.5rem;
-            font-weight: bold;
-            margin-bottom: 1rem;
-            color: #1e40af;
-            border-bottom: 2px solid #6e8efb;
-            padding-bottom: 0.5rem;
-        }
-        .discovery-info {
-            display: flex;
-            gap: 2rem;
-            margin-bottom: 2rem;
-            background: white;
-            padding: 2rem;
-            border-radius: 1rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-        .discovery-image {
-            width: 150px;
-            height: 150px;
-            object-fit: cover;
-            border-radius: 1rem;
-        }
-        .back-button {
-            background: #6e8efb;
-            color: white;
-            border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 0.5rem;
-            cursor: pointer;
-            transition: background 0.3s ease;
-            font-weight: 500;
-        }
-        .back-button:hover {
-            background: #4f46e5;
-        }
-        .info-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1rem;
-        }
-        .info-table th,
-        .info-table td {
-            padding: 0.75rem;
-            text-align: left;
-            border-bottom: 1px solid #e5e7eb;
-        }
-        .info-table th {
-            font-weight: 600;
-            background-color: #f3f4f6;
-        }
-        .habitable-zone {
-            background: linear-gradient(135deg, #10b981, #3b82f6);
-            color: white;
-            padding: 0.5rem 1rem;
-            border-radius: 1rem;
-            font-weight: 500;
-            display: inline-block;
-            margin-top: 0.5rem;
-        }
-        .planet-type {
-            background: #e2e8f0;
-            padding: 0.25rem 0.5rem;
-            border-radius: 1rem;
-            font-weight: 500;
-            display: inline-block;
-            margin-right: 0.5rem;
-        }
-        .details-btn {
-            background: linear-gradient(135deg, #6e8efb, #a777e3);
-            color: white;
-            border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 0.5rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-weight: 500;
-        }
-        .details-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
-        .exoplanet-definition {
-            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
-            border-left: 4px solid #3b82f6;
-            padding: 1.5rem;
-            border-radius: 0 0.5rem 0.5rem 0;
-            margin: 1rem 0;
-        }
-        .not-exoplanet-reason {
-            background: linear-gradient(135deg, #fef2f2, #fee2e2);
-            border-left: 4px solid #ef4444;
-            padding: 1.5rem;
-            border-radius: 0 0.5rem 0.5rem 0;
-            margin: 1rem 0;
-        }
-        .classification-badge {
-            padding: 0.25rem 0.75rem;
-            border-radius: 9999px;
-            font-weight: 600;
-            font-size: 0.875rem;
-        }
-        .exoplanet-badge {
-            background-color: #dcfce7;
-            color: #166534;
-        }
-        .not-exoplanet-badge {
-            background-color: #fee2e2;
-            color: #b91c1c;
-        }
-        /* Filter Toggle Button */
-        .filter-toggle-btn {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.5rem 1rem;
-            background-color: #4f46e5;
-            color: white;
-            border: none;
-            border-radius: 0.375rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s;
-            margin-bottom: 1rem;
-        }
-        .filter-toggle-btn:hover {
-            background-color: #4338ca;
-        }
-        .filter-toggle-btn i {
-            transition: transform 0.3s ease;
-        }
-        .filter-toggle-btn.rotated i {
-            transform: rotate(180deg);
-        }
-        .filter-options {
-            background-color: white;
-            border-radius: 0.5rem;
-            padding: 1rem;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            margin-bottom: 1rem;
-            transition: all 0.3s ease;
-            overflow: hidden;
-            max-height: 0;
-            opacity: 0;
-        }
-        .filter-options.active {
-            max-height: 500px;
-            opacity: 1;
-        }
-        .filter-options .btn-group {
-            width: 100%;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-        .filter-options .btn {
-            flex: 1;
-            min-width: 150px;
-        }
+      body {
+        background-color: #f9fafb;
+        padding: 2rem;
+        position: relative;
+      }
+      .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      }
+      .filter-btn {
+        transition: all 0.3s ease;
+      }
+      .filter-btn.active {
+        background-color: #4f46e5;
+        color: white;
+      }
+      .search-box {
+        max-width: 400px;
+      }
+      /* FAB Styles */
+      .fab {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6e8efb, #a777e3);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        z-index: 1000;
+      }
+      .fab:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      }
+      .fab i {
+        font-size: 24px;
+        color: white;
+      }
+      /* Chatbot Modal */
+      .chatbot-modal {
+        position: fixed;
+        bottom: 100px;
+        right: 30px;
+        width: 350px;
+        height: 450px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        display: none;
+        flex-direction: column;
+        z-index: 999;
+        overflow: hidden;
+      }
+      .chatbot-header {
+        background: linear-gradient(135deg, #6e8efb, #a777e3);
+        color: white;
+        padding: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .chatbot-messages {
+        flex: 1;
+        padding: 15px;
+        overflow-y: auto;
+        background-color: #f5f5f5;
+      }
+      .chatbot-input {
+        display: flex;
+        padding: 10px;
+        border-top: 1px solid #eee;
+      }
+      .chatbot-input input {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 20px;
+        outline: none;
+      }
+      .chatbot-input button {
+        margin-left: 10px;
+        background: linear-gradient(135deg, #6e8efb, #a777e3);
+        color: white;
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+      }
+      .message {
+        margin-bottom: 15px;
+        padding: 10px 15px;
+        border-radius: 18px;
+        max-width: 80%;
+      }
+      .bot-message {
+        background-color: #e6e6e6;
+        align-self: flex-start;
+        border-bottom-left-radius: 5px;
+      }
+      .user-message {
+        background-color: #6e8efb;
+        color: white;
+        align-self: flex-end;
+        margin-left: auto;
+        border-bottom-right-radius: 5px;
+      }
+      .close-chat {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+      }
+      .exoplanet-image {
+        height: 200px;
+        object-fit: cover;
+        border-top-left-radius: 0.5rem;
+        border-top-right-radius: 0.5rem;
+      }
+      .card-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .card-title {
+        font-weight: bold;
+        font-size: 1.2rem;
+        margin-bottom: 0.5rem;
+      }
+      .card-text {
+        flex: 1;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+      }
+      .card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        background-color: rgba(0, 0, 0, 0.03);
+        border-top: 1px solid rgba(0, 0, 0, 0.125);
+      }
+      .distance-badge {
+        background-color: #e2e8f0;
+        padding: 0.25rem 0.5rem;
+        border-radius: 1rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+      /* Detail Page Styles */
+      .detail-page {
+        display: none;
+        padding: 2rem;
+        background-color: #f9fafb;
+      }
+      .detail-header {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        margin-bottom: 2rem;
+      }
+      .detail-image {
+        width: 400px;
+        height: 400px;
+        object-fit: cover;
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+      .detail-info {
+        flex: 1;
+      }
+      .detail-title {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+        color: #1e40af;
+      }
+      .detail-subtitle {
+        font-size: 1.2rem;
+        color: #6b7280;
+        margin-bottom: 1.5rem;
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+      }
+      .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease;
+      }
+      .stat-card:hover {
+        transform: translateY(-5px);
+      }
+      .stat-value {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: #1e40af;
+        margin-bottom: 0.5rem;
+      }
+      .stat-label {
+        font-size: 0.9rem;
+        color: #6b7280;
+      }
+      .description-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+      }
+      .section-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+        color: #1e40af;
+        border-bottom: 2px solid #6e8efb;
+        padding-bottom: 0.5rem;
+      }
+      .discovery-info {
+        display: flex;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        background: white;
+        padding: 2rem;
+        border-radius: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+      .discovery-image {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 1rem;
+      }
+      .back-button {
+        background: #6e8efb;
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: background 0.3s ease;
+        font-weight: 500;
+      }
+      .back-button:hover {
+        background: #4f46e5;
+      }
+      .info-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+      }
+      .info-table th,
+      .info-table td {
+        padding: 0.75rem;
+        text-align: left;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .info-table th {
+        font-weight: 600;
+        background-color: #f3f4f6;
+      }
+      .habitable-zone {
+        background: linear-gradient(135deg, #10b981, #3b82f6);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 1rem;
+        font-weight: 500;
+        display: inline-block;
+        margin-top: 0.5rem;
+      }
+      .planet-type {
+        background: #e2e8f0;
+        padding: 0.25rem 0.5rem;
+        border-radius: 1rem;
+        font-weight: 500;
+        display: inline-block;
+        margin-right: 0.5rem;
+      }
+      .details-btn {
+        background: linear-gradient(135deg, #6e8efb, #a777e3);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 500;
+      }
+      .details-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+      .exoplanet-definition {
+        background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+        border-left: 4px solid #3b82f6;
+        padding: 1.5rem;
+        border-radius: 0 0.5rem 0.5rem 0;
+        margin: 1rem 0;
+      }
+      .not-exoplanet-reason {
+        background: linear-gradient(135deg, #fef2f2, #fee2e2);
+        border-left: 4px solid #ef4444;
+        padding: 1.5rem;
+        border-radius: 0 0.5rem 0.5rem 0;
+        margin: 1rem 0;
+      }
+      .classification-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-weight: 600;
+        font-size: 0.875rem;
+      }
+      .exoplanet-badge {
+        background-color: #dcfce7;
+        color: #166534;
+      }
+      .not-exoplanet-badge {
+        background-color: #fee2e2;
+        color: #b91c1c;
+      }
+      /* Filter Toggle Button */
+      .filter-toggle-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background-color: #4f46e5;
+        color: white;
+        border: none;
+        border-radius: 0.375rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-bottom: 1rem;
+      }
+      .filter-toggle-btn:hover {
+        background-color: #4338ca;
+      }
+      .filter-toggle-btn i {
+        transition: transform 0.3s ease;
+      }
+      .filter-toggle-btn.rotated i {
+        transform: rotate(180deg);
+      }
+      .filter-options {
+        background-color: white;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+        overflow: hidden;
+        max-height: 0;
+        opacity: 0;
+      }
+      .filter-options.active {
+        max-height: 500px;
+        opacity: 1;
+      }
+      .filter-options .btn-group {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .filter-options .btn {
+        flex: 1;
+        min-width: 150px;
+      }
     </style>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-</head>
-<body>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+  </head>
+  <body>
     <!-- Main Page -->
     <div id="mainPage" class="container">
-        
-        <!-- Header Section -->
-        <div class="bg-white rounded-lg shadow-md p-4 mb-6">
-            <div class="row align-items-center">
-                <div class="col-12 col-md-8 mb-3 mb-md-0">
-                    <div class="d-flex align-items-center">
-                        <h1 class="me-3 mb-0">ExoAI</h1>
-                        <span id="filterStatus" class="badge bg-primary">Showing: All Exoplanets</span>
-                        <button class="btn btn-sm btn-outline-primary ms-3" id="upload">Upload new +</button>
-                        <button class="btn btn-sm btn-outline-primary ms-3" id="learn">Learn about universe</button>
-                    </div>
-                </div>
-                <div class="col-12 col-md-4">
-                    <div class="input-group search-box">
-                        <span class="input-group-text bg-white border-end-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
-                                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
-                            </svg>
-                        </span>
-                        <input type="text" class="form-control border-start-0" placeholder="Name or candidate">
-                    </div>
-                </div>
+      <!-- Header Section -->
+      <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+        <div class="row align-items-center">
+          <div class="col-12 col-md-8 mb-3 mb-md-0">
+            <div class="d-flex align-items-center">
+              <h1 class="me-3 mb-0">ExoAI</h1>
+              <span id="filterStatus" class="badge bg-primary"
+                >Showing: All Exoplanets</span
+              >
+              <button class="btn btn-sm btn-outline-primary ms-3" id="upload">
+                Upload new +
+              </button>
+              <button class="btn btn-sm btn-outline-primary ms-3" id="learn">
+                Learn about universe
+              </button>
             </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="input-group search-box">
+              <span class="input-group-text bg-white border-end-0">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  fill="currentColor"
+                  class="bi bi-search"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"
+                  />
+                </svg>
+              </span>
+              <input
+                type="text"
+                class="form-control border-start-0"
+                placeholder="Name or candidate"
+              />
+            </div>
+          </div>
         </div>
+      </div>
 
-        <!-- Filter Toggle Button -->
-        <button class="filter-toggle-btn" id="filterToggleBtn">
-            <i class="fas fa-filter"></i> Filter
-        </button>
-        
-        <!-- Filter Options (initially hidden) -->
-        <div class="filter-options" id="filterOptions">
-            <div class="btn-group" role="group">
-                <button type="button" class="btn btn-outline-secondary filter-btn active" data-filter="all">All Exoplanets</button>
-                <button type="button" class="btn btn-outline-secondary filter-btn" data-filter="gas-giant">Gas Giants</button>
-                <button type="button" class="btn btn-outline-secondary filter-btn" data-filter="rocky">Rocky Planets</button>
-                <button type="button" class="btn btn-outline-secondary filter-btn" data-filter="habitable">Potentially Habitable</button>
-            </div>
+      <!-- Filter Toggle Button -->
+      <button class="filter-toggle-btn" id="filterToggleBtn">
+        <i class="fas fa-filter"></i> Filter
+      </button>
+
+      <!-- Filter Options (initially hidden) -->
+      <div class="filter-options" id="filterOptions">
+        <div class="btn-group" role="group">
+          <button
+            type="button"
+            class="btn btn-outline-secondary filter-btn active"
+            data-filter="all"
+          >
+            All Exoplanets
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline-secondary filter-btn"
+            data-filter="gas-giant"
+          >
+            Gas Giants
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline-secondary filter-btn"
+            data-filter="rocky"
+          >
+            Rocky Planets
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline-secondary filter-btn"
+            data-filter="habitable"
+          >
+            Potentially Habitable
+          </button>
         </div>
-        
-        <!-- Cards Grid -->
-        <div class="row g-4" id="cardsContainer">
-            <!-- Cards will be dynamically generated here -->
-        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div class="row g-4" id="cardsContainer">
+        <!-- Cards will be dynamically generated here -->
+      </div>
     </div>
     <!-- Detail Page -->
     <div id="detailPage" class="detail-page">
-        <div class="container">
-            <button class="back-button mb-4" onclick="showMainPage()">
-                <i class="fas fa-arrow-left me-2"></i> Back to Exoplanets
-            </button>
-            <div class="detail-header">
-                <img id="detailImage" class="detail-image" src="" alt="">
-                <div class="detail-info">
-                    <h1 id="detailTitle" class="detail-title">Exoplanet Name</h1>
-                    <div class="detail-subtitle" id="detailSubtitle">Type: Super-Earth • Distance: 0 ly</div>
-                    <div id="classificationBadge" class="classification-badge exoplanet-badge">Confirmed Exoplanet</div>
-                    <div class="mt-3">
-                        <span id="planetType" class="planet-type">Super-Earth</span>
-                        <span id="discoveryYear" class="planet-type">Discovered: 2023</span>
-                    </div>
-                </div>
+      <div class="container">
+        <button class="back-button mb-4" onclick="showMainPage()">
+          <i class="fas fa-arrow-left me-2"></i> Back to Exoplanets
+        </button>
+        <div class="detail-header">
+          <img id="detailImage" class="detail-image" src="" alt="" />
+          <div class="detail-info">
+            <h1 id="detailTitle" class="detail-title">Exoplanet Name</h1>
+            <div class="detail-subtitle" id="detailSubtitle">
+              Type: Super-Earth • Distance: 0 ly
             </div>
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-value" id="massValue">1.0</div>
-                    <div class="stat-label">Mass (Earth = 1)</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value" id="radiusValue">1.0</div>
-                    <div class="stat-label">Radius (Earth = 1)</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value" id="temperatureValue">288 K</div>
-                    <div class="stat-label">Surface Temperature</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value" id="orbitValue">365 days</div>
-                    <div class="stat-label">Orbital Period</div>
-                </div>
+            <div
+              id="classificationBadge"
+              class="classification-badge exoplanet-badge"
+            >
+              Confirmed Exoplanet
             </div>
-            <div class="description-section">
-                <h2 class="section-title">Description</h2>
-                <p id="descriptionText">This is a detailed description of the exoplanet, including information about its discovery, characteristics, and potential for supporting life.</p>
+            <div class="mt-3">
+              <span id="planetType" class="planet-type">Super-Earth</span>
+              <span id="discoveryYear" class="planet-type"
+                >Discovered: 2023</span
+              >
             </div>
-            <div class="description-section">
-                <h2 class="section-title">Exoplanet Classification</h2>
-                <div id="exoplanetDefinition" class="exoplanet-definition">
-                    <h3>What is an Exoplanet?</h3>
-                    <p>An exoplanet (or extrasolar planet) is a planet that orbits a star outside our Solar System. According to the International Astronomical Union (IAU), an exoplanet must meet the following criteria:</p>
-                    <ul class="mt-2">
-                        <li>It must orbit a star (or stellar remnant) other than the Sun</li>
-                        <li>It must have a mass below the threshold for thermonuclear fusion of deuterium (approximately 13 Jupiter masses)</li>
-                        <li>It must be massive enough to be rounded by its own gravity (hydrostatic equilibrium)</li>
-                    </ul>
-                </div>
-                <div id="classificationReason"></div>
-            </div>
-            <div class="discovery-info">
-                <img id="telescopeImage" class="discovery-image" src="https://placehold.co/150x150/6e8efb/ffffff?text=Telescope" alt="Discovery Telescope">
-                <div>
-                    <h3 class="section-title">Discovery Information</h3>
-                    <p id="discoveryDetails">Discovered using advanced space telescopes and ground-based observatories, this exoplanet was first detected through the transit method, which measures the dimming of a star as a planet passes in front of it.</p>
-                    <div class="mt-3">
-                        <strong>Discovery Method:</strong> <span id="discoveryMethod">Transit Method</span><br>
-                        <strong>Discovery Team:</strong> <span id="discoveryTeam">NASA Kepler Mission</span><br>
-                        <strong>Publication Date:</strong> <span id="publicationDate">December 5, 2011</span>
-                    </div>
-                </div>
-            </div>
-            <div class="description-section">
-                <h2 class="section-title">Scientific Data</h2>
-                <table class="info-table">
-                    <thead>
-                        <tr>
-                            <th>Parameter</th>
-                            <th>Value</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Distance from Earth</td>
-                            <td id="distanceValue">0 light-years</td>
-                        </tr>
-                        <tr>
-                            <td>Host Star</td>
-                            <td id="hostStar">Unknown</td>
-                        </tr>
-                        <tr>
-                            <td>Stellar Type</td>
-                            <td id="stellarType">G-type main-sequence</td>
-                        </tr>
-                        <tr>
-                            <td>Orbital Radius</td>
-                            <td id="orbitalRadius">1.0 AU</td>
-                        </tr>
-                        <tr>
-                            <td>Atmospheric Composition</td>
-                            <td id="atmosphere">Unknown</td>
-                        </tr>
-                        <tr>
-                            <td>Potential for Life</td>
-                            <td id="lifePotential">Medium</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="text-center mt-4">
-                <button class="details-btn">
-                    <i class="fas fa-book-open me-2"></i> Read More Scientific Papers
-                </button>
-            </div>
+          </div>
         </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="massValue">1.0</div>
+            <div class="stat-label">Mass (Earth = 1)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="radiusValue">1.0</div>
+            <div class="stat-label">Radius (Earth = 1)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="temperatureValue">288 K</div>
+            <div class="stat-label">Surface Temperature</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="orbitValue">365 days</div>
+            <div class="stat-label">Orbital Period</div>
+          </div>
+        </div>
+        <div class="description-section">
+          <h2 class="section-title">Description</h2>
+          <p id="descriptionText">
+            This is a detailed description of the exoplanet, including
+            information about its discovery, characteristics, and potential for
+            supporting life.
+          </p>
+        </div>
+        <div class="description-section">
+          <h2 class="section-title">Exoplanet Classification</h2>
+          <div id="exoplanetDefinition" class="exoplanet-definition">
+            <h3>What is an Exoplanet?</h3>
+            <p>
+              An exoplanet (or extrasolar planet) is a planet that orbits a star
+              outside our Solar System. According to the International
+              Astronomical Union (IAU), an exoplanet must meet the following
+              criteria:
+            </p>
+            <ul class="mt-2">
+              <li>
+                It must orbit a star (or stellar remnant) other than the Sun
+              </li>
+              <li>
+                It must have a mass below the threshold for thermonuclear fusion
+                of deuterium (approximately 13 Jupiter masses)
+              </li>
+              <li>
+                It must be massive enough to be rounded by its own gravity
+                (hydrostatic equilibrium)
+              </li>
+            </ul>
+          </div>
+          <div id="classificationReason"></div>
+        </div>
+        <div class="discovery-info">
+          <img
+            id="telescopeImage"
+            class="discovery-image"
+            src="https://placehold.co/150x150/6e8efb/ffffff?text=Telescope"
+            alt="Discovery Telescope"
+          />
+          <div>
+            <h3 class="section-title">Discovery Information</h3>
+            <p id="discoveryDetails">
+              Discovered using advanced space telescopes and ground-based
+              observatories, this exoplanet was first detected through the
+              transit method, which measures the dimming of a star as a planet
+              passes in front of it.
+            </p>
+            <div class="mt-3">
+              <strong>Discovery Method:</strong>
+              <span id="discoveryMethod">Transit Method</span><br />
+              <strong>Discovery Team:</strong>
+              <span id="discoveryTeam">NASA Kepler Mission</span><br />
+              <strong>Publication Date:</strong>
+              <span id="publicationDate">December 5, 2011</span>
+            </div>
+          </div>
+        </div>
+        <div class="description-section">
+          <h2 class="section-title">Scientific Data</h2>
+          <table class="info-table">
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Distance from Earth</td>
+                <td id="distanceValue">0 light-years</td>
+              </tr>
+              <tr>
+                <td>Host Star</td>
+                <td id="hostStar">Unknown</td>
+              </tr>
+              <tr>
+                <td>Stellar Type</td>
+                <td id="stellarType">G-type main-sequence</td>
+              </tr>
+              <tr>
+                <td>Orbital Radius</td>
+                <td id="orbitalRadius">1.0 AU</td>
+              </tr>
+              <tr>
+                <td>Atmospheric Composition</td>
+                <td id="atmosphere">Unknown</td>
+              </tr>
+              <tr>
+                <td>Potential for Life</td>
+                <td id="lifePotential">Medium</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="text-center mt-4">
+          <button class="details-btn">
+            <i class="fas fa-book-open me-2"></i> Read More Scientific Papers
+          </button>
+        </div>
+      </div>
     </div>
     <!-- FAB Button for AI Chatbot -->
     <div class="fab" id="chatFAB">
-        <i class="fas fa-robot"></i>
+      <i class="fas fa-robot"></i>
     </div>
     <!-- Chatbot Modal -->
     <div class="chatbot-modal" id="chatbotModal">
-        <div class="chatbot-header">
-            <h5>AI Assistant</h5>
-            <button class="close-chat" id="closeChat">&times;</button>
+      <div class="chatbot-header">
+        <h5>AI Assistant</h5>
+        <button class="close-chat" id="closeChat">&times;</button>
+      </div>
+      <div class="chatbot-messages" id="chatMessages">
+        <div class="message bot-message">
+          Hello! I'm your AI assistant. How can I help you today?
         </div>
-        <div class="chatbot-messages" id="chatMessages">
-            <div class="message bot-message">Hello! I'm your AI assistant. How can I help you today?</div>
-        </div>
-        <div class="chatbot-input">
-            <input type="text" id="userInput" placeholder="Type your message...">
-            <button id="sendBtn">
-                <i class="fas fa-paper-plane"></i>
-            </button>
-        </div>
+      </div>
+      <div class="chatbot-input">
+        <input type="text" id="userInput" placeholder="Type your message..." />
+        <button id="sendBtn">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Full exoplanet data with real NASA images
-        const exoplanets = {
-        'lhs-1140b': {
-        name: 'LHS 1140b',
-        type: 'Super-Earth',
-        distance: '40 ly',
-        discoveryYear: '2017',
-        mass: '6.6',
-        radius: '1.7',
-        temperature: '230 K',
-        orbit: '24.7 days',
-        habitable: true,
-        isExoplanet: true,
-        classificationReason: 'LHS 1140b is confirmed as an exoplanet because it orbits the red dwarf star LHS 1140, located 40 light-years away in Cetus. It meets all IAU criteria and was confirmed by transit and radial velocity.',
-        description: 'A potentially habitable super-Earth in the habitable zone of a red dwarf. Likely rocky with a large iron core.',
-        discoveryDetails: 'Discovered via MEarth Project using the transit method, confirmed with radial velocity.',
-        discoveryMethod: 'Transit & Radial Velocity',
-        discoveryTeam: 'MEarth Project',
-        publicationDate: 'April 19, 2017',
-        hostStar: 'LHS 1140',
-        stellarType: 'Red dwarf',
-        orbitalRadius: '0.09 AU',
-        atmosphere: 'Possibly thick with water vapor',
-        lifePotential: 'High',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/superearth.webp'
-    },
+      // Full exoplanet data with real NASA images
+      const exoplanets = {
+        "lhs-1140b": {
+          name: "LHS 1140b",
+          type: "Super-Earth",
+          distance: "40 ly",
+          discoveryYear: "2017",
+          mass: "6.6",
+          radius: "1.7",
+          temperature: "230 K",
+          orbit: "24.7 days",
+          habitable: true,
+          isExoplanet: true,
+          classificationReason:
+            "LHS 1140b is confirmed as an exoplanet because it orbits the red dwarf star LHS 1140, located 40 light-years away in Cetus. It meets all IAU criteria and was confirmed by transit and radial velocity.",
+          description:
+            "A potentially habitable super-Earth in the habitable zone of a red dwarf. Likely rocky with a large iron core.",
+          discoveryDetails:
+            "Discovered via MEarth Project using the transit method, confirmed with radial velocity.",
+          discoveryMethod: "Transit & Radial Velocity",
+          discoveryTeam: "MEarth Project",
+          publicationDate: "April 19, 2017",
+          hostStar: "LHS 1140",
+          stellarType: "Red dwarf",
+          orbitalRadius: "0.09 AU",
+          atmosphere: "Possibly thick with water vapor",
+          lifePotential: "High",
+          image:
+            "https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/superearth.webp",
+        },
 
-    'kepler-22b': {
-        name: 'Kepler-22b',
-        type: 'Super-Earth/mini-Neptune',
-        distance: '620 ly',
-        discoveryYear: '2011',
-        mass: '≈6 Earth masses (estimated)',
-        radius: '2.4',
-        temperature: '262 K',
-        orbit: '289 days',
-        habitable: true,
-        isExoplanet: true,
-        classificationReason: 'Orbits Kepler-22, a G-type star, and lies in the habitable zone. Confirmed via transit method.',
-        description: 'First known planet in the habitable zone discovered by Kepler. May have liquid water if it has an atmosphere.',
-        discoveryDetails: 'Found by NASA’s Kepler Space Telescope using the transit method.',
-        discoveryMethod: 'Transit',
-        discoveryTeam: 'NASA Kepler Team',
-        publicationDate: 'December 5, 2011',
-        hostStar: 'Kepler-22',
-        stellarType: 'G-type main sequence',
-        orbitalRadius: '0.85 AU',
-        atmosphere: 'Unknown',
-        lifePotential: 'Moderate',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/kepler-22-b.webp'
-    },
+        "kepler-22b": {
+          name: "Kepler-22b",
+          type: "Super-Earth/mini-Neptune",
+          distance: "620 ly",
+          discoveryYear: "2011",
+          mass: "≈6 Earth masses (estimated)",
+          radius: "2.4",
+          temperature: "262 K",
+          orbit: "289 days",
+          habitable: true,
+          isExoplanet: true,
+          classificationReason:
+            "Orbits Kepler-22, a G-type star, and lies in the habitable zone. Confirmed via transit method.",
+          description:
+            "First known planet in the habitable zone discovered by Kepler. May have liquid water if it has an atmosphere.",
+          discoveryDetails:
+            "Found by NASA’s Kepler Space Telescope using the transit method.",
+          discoveryMethod: "Transit",
+          discoveryTeam: "NASA Kepler Team",
+          publicationDate: "December 5, 2011",
+          hostStar: "Kepler-22",
+          stellarType: "G-type main sequence",
+          orbitalRadius: "0.85 AU",
+          atmosphere: "Unknown",
+          lifePotential: "Moderate",
+          image:
+            "https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/kepler-22-b.webp",
+        },
 
-    'proxima-centauri-b': {
-        name: 'Proxima Centauri b',
-        type: 'Terrestrial',
-        distance: '4.24 ly',
-        discoveryYear: '2016',
-        mass: '1.27',
-        radius: '≈1.1',
-        temperature: '234 K (equilibrium)',
-        orbit: '11.2 days',
-        habitable: true,
-        isExoplanet: true,
-        classificationReason: 'Closest known exoplanet orbiting Proxima Centauri, confirmed via radial velocity.',
-        description: 'An Earth-sized planet in the habitable zone of our nearest star. Likely tidally locked.',
-        discoveryDetails: 'Detected by radial velocity measurements with HARPS at ESO.',
-        discoveryMethod: 'Radial Velocity',
-        discoveryTeam: 'ESO, Pale Red Dot project',
-        publicationDate: 'August 24, 2016',
-        hostStar: 'Proxima Centauri',
-        stellarType: 'Red dwarf',
-        orbitalRadius: '0.0485 AU',
-        atmosphere: 'Unknown (possible erosion by stellar flares)',
-        lifePotential: 'Uncertain',
-        image: 'https://iili.io/K0MzoPe.png'
-    },
+        "proxima-centauri-b": {
+          name: "Proxima Centauri b",
+          type: "Terrestrial",
+          distance: "4.24 ly",
+          discoveryYear: "2016",
+          mass: "1.27",
+          radius: "≈1.1",
+          temperature: "234 K (equilibrium)",
+          orbit: "11.2 days",
+          habitable: true,
+          isExoplanet: true,
+          classificationReason:
+            "Closest known exoplanet orbiting Proxima Centauri, confirmed via radial velocity.",
+          description:
+            "An Earth-sized planet in the habitable zone of our nearest star. Likely tidally locked.",
+          discoveryDetails:
+            "Detected by radial velocity measurements with HARPS at ESO.",
+          discoveryMethod: "Radial Velocity",
+          discoveryTeam: "ESO, Pale Red Dot project",
+          publicationDate: "August 24, 2016",
+          hostStar: "Proxima Centauri",
+          stellarType: "Red dwarf",
+          orbitalRadius: "0.0485 AU",
+          atmosphere: "Unknown (possible erosion by stellar flares)",
+          lifePotential: "Uncertain",
+          image: "https://iili.io/K0WnGHv.png",
+        },
 
-    'trappist-1e': {
-        name: 'TRAPPIST-1e',
-        type: 'Terrestrial',
-        distance: '39 ly',
-        discoveryYear: '2017',
-        mass: '0.62',
-        radius: '0.92',
-        temperature: '251 K',
-        orbit: '6.1 days',
-        habitable: true,
-        isExoplanet: true,
-        classificationReason: 'Part of the TRAPPIST-1 system, within the habitable zone.',
-        description: 'One of the most Earth-like planets discovered, potentially rocky with liquid water.',
-        discoveryDetails: 'Detected by NASA’s Spitzer and TRAPPIST telescopes.',
-        discoveryMethod: 'Transit',
-        discoveryTeam: 'TRAPPIST & NASA Spitzer team',
-        publicationDate: 'February 22, 2017',
-        hostStar: 'TRAPPIST-1',
-        stellarType: 'Ultra-cool dwarf',
-        orbitalRadius: '0.029 AU',
-        atmosphere: 'Possibly thin and Earth-like',
-        lifePotential: 'High',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/trappist-1-e.webp'
-    },
+        "trappist-1e": {
+          name: "TRAPPIST-1e",
+          type: "Terrestrial",
+          distance: "39 ly",
+          discoveryYear: "2017",
+          mass: "0.62",
+          radius: "0.92",
+          temperature: "251 K",
+          orbit: "6.1 days",
+          habitable: true,
+          isExoplanet: true,
+          classificationReason:
+            "Part of the TRAPPIST-1 system, within the habitable zone.",
+          description:
+            "One of the most Earth-like planets discovered, potentially rocky with liquid water.",
+          discoveryDetails:
+            "Detected by NASA’s Spitzer and TRAPPIST telescopes.",
+          discoveryMethod: "Transit",
+          discoveryTeam: "TRAPPIST & NASA Spitzer team",
+          publicationDate: "February 22, 2017",
+          hostStar: "TRAPPIST-1",
+          stellarType: "Ultra-cool dwarf",
+          orbitalRadius: "0.029 AU",
+          atmosphere: "Possibly thin and Earth-like",
+          lifePotential: "High",
+          image:
+            "https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/trappist-1-e.webp",
+        },
 
-    'hd-209458b': {
-        name: 'HD 209458b',
-        type: 'Hot Jupiter',
-        distance: '159 ly',
-        discoveryYear: '1999',
-        mass: '0.69 Jupiter masses',
-        radius: '1.38 Jupiter radii',
-        temperature: '1300 K',
-        orbit: '3.5 days',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'First exoplanet detected via transit, orbiting a Sun-like star.',
-        description: 'Also known as Osiris, this planet is a hot Jupiter with an evaporating atmosphere.',
-        discoveryDetails: 'Detected by radial velocity, later confirmed by transit method.',
-        discoveryMethod: 'Transit & Radial Velocity',
-        discoveryTeam: 'Swiss team led by Mayor & Queloz',
-        publicationDate: '1999',
-        hostStar: 'HD 209458',
-        stellarType: 'G0 V',
-        orbitalRadius: '0.047 AU',
-        atmosphere: 'Hydrogen, oxygen, carbon; escaping atmosphere observed',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/gasgiant.webp'
-    },
+        "hd-209458b": {
+          name: "HD 209458b",
+          type: "Hot Jupiter",
+          distance: "159 ly",
+          discoveryYear: "1999",
+          mass: "0.69 Jupiter masses",
+          radius: "1.38 Jupiter radii",
+          temperature: "1300 K",
+          orbit: "3.5 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "First exoplanet detected via transit, orbiting a Sun-like star.",
+          description:
+            "Also known as Osiris, this planet is a hot Jupiter with an evaporating atmosphere.",
+          discoveryDetails:
+            "Detected by radial velocity, later confirmed by transit method.",
+          discoveryMethod: "Transit & Radial Velocity",
+          discoveryTeam: "Swiss team led by Mayor & Queloz",
+          publicationDate: "1999",
+          hostStar: "HD 209458",
+          stellarType: "G0 V",
+          orbitalRadius: "0.047 AU",
+          atmosphere: "Hydrogen, oxygen, carbon; escaping atmosphere observed",
+          lifePotential: "None",
+          image: "https://iili.io/K0hfsup.png",
+        },
 
-    'kepler-186f': {
-        name: 'Kepler-186f',
-        type: 'Earth-size',
-        distance: '492 ly',
-        discoveryYear: '2014',
-        mass: '1.4',
-        radius: '1.11',
-        temperature: '188 K',
-        orbit: '129.9 days',
-        habitable: true,
-        isExoplanet: true,
-        classificationReason: 'First Earth-size planet found in the habitable zone of another star.',
-        description: 'A rocky planet with size similar to Earth, located in a habitable zone.',
-        discoveryDetails: 'Detected by NASA Kepler telescope using transit method.',
-        discoveryMethod: 'Transit',
-        discoveryTeam: 'NASA Kepler Mission',
-        publicationDate: 'April 17, 2014',
-        hostStar: 'Kepler-186',
-        stellarType: 'M1-type red dwarf',
-        orbitalRadius: '0.36 AU',
-        atmosphere: 'Unknown',
-        lifePotential: 'Moderate',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/kepler-186-f.webp'
-    },
+        "kepler-186f": {
+          name: "Kepler-186f",
+          type: "Earth-size",
+          distance: "492 ly",
+          discoveryYear: "2014",
+          mass: "1.4",
+          radius: "1.11",
+          temperature: "188 K",
+          orbit: "129.9 days",
+          habitable: true,
+          isExoplanet: true,
+          classificationReason:
+            "First Earth-size planet found in the habitable zone of another star.",
+          description:
+            "A rocky planet with size similar to Earth, located in a habitable zone.",
+          discoveryDetails:
+            "Detected by NASA Kepler telescope using transit method.",
+          discoveryMethod: "Transit",
+          discoveryTeam: "NASA Kepler Mission",
+          publicationDate: "April 17, 2014",
+          hostStar: "Kepler-186",
+          stellarType: "M1-type red dwarf",
+          orbitalRadius: "0.36 AU",
+          atmosphere: "Unknown",
+          lifePotential: "Moderate",
+          image:
+            "https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/kepler-186-f.webp",
+        },
 
-    'gj-1214b': {
-        name: 'GJ 1214b',
-        type: 'Mini-Neptune',
-        distance: '48 ly',
-        discoveryYear: '2009',
-        mass: '6.5',
-        radius: '2.7',
-        temperature: '550 K',
-        orbit: '1.6 days',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'First super-Earth with an atmosphere detected.',
-        description: 'A water world or gas-rich mini-Neptune with thick atmosphere.',
-        discoveryDetails: 'Discovered by the MEarth Project using transit method.',
-        discoveryMethod: 'Transit',
-        discoveryTeam: 'MEarth Project',
-        publicationDate: 'December 16, 2009',
-        hostStar: 'GJ 1214',
-        stellarType: 'Red dwarf',
-        orbitalRadius: '0.014 AU',
-        atmosphere: 'Thick, rich in water vapor or hydrogen',
-        lifePotential: 'Low',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/neptunelike.webp'
-    },
+        "gj-1214b": {
+          name: "GJ 1214b",
+          type: "Mini-Neptune",
+          distance: "48 ly",
+          discoveryYear: "2009",
+          mass: "6.5",
+          radius: "2.7",
+          temperature: "550 K",
+          orbit: "1.6 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "First super-Earth with an atmosphere detected.",
+          description:
+            "A water world or gas-rich mini-Neptune with thick atmosphere.",
+          discoveryDetails:
+            "Discovered by the MEarth Project using transit method.",
+          discoveryMethod: "Transit",
+          discoveryTeam: "MEarth Project",
+          publicationDate: "December 16, 2009",
+          hostStar: "GJ 1214",
+          stellarType: "Red dwarf",
+          orbitalRadius: "0.014 AU",
+          atmosphere: "Thick, rich in water vapor or hydrogen",
+          lifePotential: "Low",
+          image:
+            "https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/neptunelike.webp",
+        },
 
-    '55-cancri-e': {
-        name: '55 Cancri e',
-        type: 'Super-Earth',
-        distance: '41 ly',
-        discoveryYear: '2004',
-        mass: '8.6',
-        radius: '2.0',
-        temperature: '2400 K',
-        orbit: '0.7 days',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Orbits very close to its star; possibly a carbon-rich planet.',
-        description: 'A scorching super-Earth, possibly covered with lava or diamond-like materials.',
-        discoveryDetails: 'Detected by radial velocity, confirmed by transit.',
-        discoveryMethod: 'Radial Velocity & Transit',
-        discoveryTeam: 'Multiple teams including NASA',
-        publicationDate: '2004',
-        hostStar: '55 Cancri A',
-        stellarType: 'G8-type star',
-        orbitalRadius: '0.015 AU',
-        atmosphere: 'Carbon-rich (possible diamond composition)',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/55-cnc-e.webp'
-    },
+        "55-cancri-e": {
+          name: "55 Cancri e",
+          type: "Super-Earth",
+          distance: "41 ly",
+          discoveryYear: "2004",
+          mass: "8.6",
+          radius: "2.0",
+          temperature: "2400 K",
+          orbit: "0.7 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Orbits very close to its star; possibly a carbon-rich planet.",
+          description:
+            "A scorching super-Earth, possibly covered with lava or diamond-like materials.",
+          discoveryDetails:
+            "Detected by radial velocity, confirmed by transit.",
+          discoveryMethod: "Radial Velocity & Transit",
+          discoveryTeam: "Multiple teams including NASA",
+          publicationDate: "2004",
+          hostStar: "55 Cancri A",
+          stellarType: "G8-type star",
+          orbitalRadius: "0.015 AU",
+          atmosphere: "Carbon-rich (possible diamond composition)",
+          lifePotential: "None",
+          image:
+            "https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/55-cnc-e.webp",
+        },
 
-    'hr-8799c': {
-        name: 'HR 8799c',
-        type: 'Gas giant',
-        distance: '129 ly',
-        discoveryYear: '2008',
-        mass: '7 Jupiter masses',
-        radius: '1.2 Jupiter radii',
-        temperature: '1100 K',
-        orbit: '200 years',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Directly imaged planet orbiting HR 8799 system.',
-        description: 'Massive young gas giant planet, directly observed in infrared.',
-        discoveryDetails: 'Discovered by direct imaging with Keck and Gemini telescopes.',
-        discoveryMethod: 'Direct Imaging',
-        discoveryTeam: 'Christian Marois et al.',
-        publicationDate: 'November 2008',
-        hostStar: 'HR 8799',
-        stellarType: 'A-type star',
-        orbitalRadius: '38 AU',
-        atmosphere: 'Methane, water vapor, clouds',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/gasgiant.webp'
-    },
+        "hr-8799c": {
+          name: "HR 8799c",
+          type: "Gas giant",
+          distance: "129 ly",
+          discoveryYear: "2008",
+          mass: "7 Jupiter masses",
+          radius: "1.2 Jupiter radii",
+          temperature: "1100 K",
+          orbit: "200 years",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Directly imaged planet orbiting HR 8799 system.",
+          description:
+            "Massive young gas giant planet, directly observed in infrared.",
+          discoveryDetails:
+            "Discovered by direct imaging with Keck and Gemini telescopes.",
+          discoveryMethod: "Direct Imaging",
+          discoveryTeam: "Christian Marois et al.",
+          publicationDate: "November 2008",
+          hostStar: "HR 8799",
+          stellarType: "A-type star",
+          orbitalRadius: "38 AU",
+          atmosphere: "Methane, water vapor, clouds",
+          lifePotential: "None",
+          image: "https://iili.io/K0h3haR.png",
+        },
 
-    'wasp-12b': {
-        name: 'WASP-12b',
-        type: 'Hot Jupiter',
-        distance: '1410 ly',
-        discoveryYear: '2008',
-        mass: '1.47 Jupiter masses',
-        radius: '1.9 Jupiter radii',
-        temperature: '2500 K',
-        orbit: '1.1 days',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Orbits extremely close to its star, being tidally distorted.',
-        description: 'A hot Jupiter so close to its star that it is being stretched into an egg shape.',
-        discoveryDetails: 'Discovered by Wide Angle Search for Planets (WASP).',
-        discoveryMethod: 'Transit',
-        discoveryTeam: 'WASP Collaboration',
-        publicationDate: '2008',
-        hostStar: 'WASP-12',
-        stellarType: 'G0-type',
-        orbitalRadius: '0.023 AU',
-        atmosphere: 'Carbon-rich, losing mass',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/wasp-12-b.webp'
-    },
+        "wasp-12b": {
+          name: "WASP-12b",
+          type: "Hot Jupiter",
+          distance: "1410 ly",
+          discoveryYear: "2008",
+          mass: "1.47 Jupiter masses",
+          radius: "1.9 Jupiter radii",
+          temperature: "2500 K",
+          orbit: "1.1 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Orbits extremely close to its star, being tidally distorted.",
+          description:
+            "A hot Jupiter so close to its star that it is being stretched into an egg shape.",
+          discoveryDetails:
+            "Discovered by Wide Angle Search for Planets (WASP).",
+          discoveryMethod: "Transit",
+          discoveryTeam: "WASP Collaboration",
+          publicationDate: "2008",
+          hostStar: "WASP-12",
+          stellarType: "G0-type",
+          orbitalRadius: "0.023 AU",
+          atmosphere: "Carbon-rich, losing mass",
+          lifePotential: "None",
+          image:
+            "https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/wasp-12-b.webp",
+        },
 
+        "kepler-10b": {
+          name: "Kepler-10b",
+          type: "Rocky (Hot) Earth",
+          distance: "560 ly",
+          discoveryYear: "2011",
+          mass: "3.33",
+          radius: "1.47",
+          temperature: "1833 K",
+          orbit: "0.837 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Confirmed via transit and radial velocity around Kepler-10; its short period and measured density confirm planetary nature.",
+          description:
+            "One of the first small, rocky exoplanets discovered by Kepler — extremely hot and tidally locked.",
+          discoveryDetails:
+            "Detected by the Kepler spacecraft (transit) and confirmed with HARPS-N radial velocity.",
+          discoveryMethod: "Transit & Radial Velocity",
+          discoveryTeam: "Kepler Team / HARPS-N follow-up",
+          publicationDate: "2011-01-10",
+          hostStar: "Kepler-10",
+          stellarType: "G-type",
+          orbitalRadius: "0.0168 AU",
+          atmosphere: "Likely none (lost to stellar radiation)",
+          lifePotential: "None",
+          image: "https://iili.io/K0WFVN1.png",
+        },
 
-    'kepler-10b': {
-        name: 'Kepler-10b',
-        type: 'Rocky (Hot) Earth',
-        distance: '560 ly',
-        discoveryYear: '2011',
-        mass: '3.33',
-        radius: '1.47',
-        temperature: '1833 K',
-        orbit: '0.837 days',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Confirmed via transit and radial velocity around Kepler-10; its short period and measured density confirm planetary nature.',
-        description: 'One of the first small, rocky exoplanets discovered by Kepler — extremely hot and tidally locked.',
-        discoveryDetails: 'Detected by the Kepler spacecraft (transit) and confirmed with HARPS-N radial velocity.',
-        discoveryMethod: 'Transit & Radial Velocity',
-        discoveryTeam: 'Kepler Team / HARPS-N follow-up',
-        publicationDate: '2011-01-10',
-        hostStar: 'Kepler-10',
-        stellarType: 'G-type',
-        orbitalRadius: '0.0168 AU',
-        atmosphere: 'Likely none (lost to stellar radiation)',
-        lifePotential: 'None',
-        image: 'https://i.imgur.com/CCblOLo.png'
-    },
+        "kepler-16b": {
+          name: "Kepler-16b",
+          type: "Saturn-like gas giant (Circumbinary)",
+          distance: "200 ly",
+          discoveryYear: "2011",
+          mass: "0.333 Jupiter",
+          radius: "0.754 Jupiter",
+          temperature: "200 K (approx)",
+          orbit: "229 days (around binary barycenter)",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Directly detected via transit signatures in a circumbinary system (Kepler-16 AB), consistent with planetary dynamics.",
+          description:
+            "A gas giant orbiting two stars — the first unambiguous circumbinary planet discovered by Kepler.",
+          discoveryDetails:
+            "Transit signatures across a pair of stars revealed the planet; precise timing constrained mass.",
+          discoveryMethod: "Transit",
+          discoveryTeam: "Kepler Team",
+          publicationDate: "2011-09-15",
+          hostStar: "Kepler-16 (binary)",
+          stellarType: "K + M dwarf binary",
+          orbitalRadius: "0.704 AU",
+          atmosphere: "Hydrogen/Helium (gas giant)",
+          lifePotential: "None",
+          image:
+            "https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/kepler-16-b.webp",
+        },
 
-    'kepler-16b': {
-        name: 'Kepler-16b',
-        type: 'Saturn-like gas giant (Circumbinary)',
-        distance: '200 ly',
-        discoveryYear: '2011',
-        mass: '0.333 Jupiter',
-        radius: '0.754 Jupiter',
-        temperature: '200 K (approx)',
-        orbit: '229 days (around binary barycenter)',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Directly detected via transit signatures in a circumbinary system (Kepler-16 AB), consistent with planetary dynamics.',
-        description: 'A gas giant orbiting two stars — the first unambiguous circumbinary planet discovered by Kepler.',
-        discoveryDetails: 'Transit signatures across a pair of stars revealed the planet; precise timing constrained mass.',
-        discoveryMethod: 'Transit',
-        discoveryTeam: 'Kepler Team',
-        publicationDate: '2011-09-15',
-        hostStar: 'Kepler-16 (binary)',
-        stellarType: 'K + M dwarf binary',
-        orbitalRadius: '0.704 AU',
-        atmosphere: 'Hydrogen/Helium (gas giant)',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/kepler-16-b.webp'
-    },
+        "kepler-62f": {
+          name: "Kepler-62f",
+          type: "Super-Earth",
+          distance: "≈1200 ly",
+          discoveryYear: "2013",
+          mass: "Unknown (est. a few Earth masses)",
+          radius: "1.41",
+          temperature: "≈208 K (equilibrium)",
+          orbit: "267.3 days",
+          habitable: true,
+          isExoplanet: true,
+          classificationReason:
+            "Transit detection in the Kepler-62 system; radius and orbital distance place it in the habitable zone for a K-type star.",
+          description:
+            "Outer planet of a five-planet system; may be rocky and could sustain liquid water with a suitable atmosphere.",
+          discoveryDetails:
+            "Found in Kepler transit data (Borucki et al.); habitability models suggest possible surface liquid water under favorable atmospheres.",
+          discoveryMethod: "Transit",
+          discoveryTeam: "Kepler Team",
+          publicationDate: "2013-04-18",
+          hostStar: "Kepler-62",
+          stellarType: "K-type",
+          orbitalRadius: "0.718 AU",
+          atmosphere: "Unknown (models suggest CO2-rich possible)",
+          lifePotential: "Moderate–High (model dependent)",
+          image: "https://iili.io/K0W2qOX.png",
+        },
 
-    'kepler-62f': {
-        name: 'Kepler-62f',
-        type: 'Super-Earth',
-        distance: '≈1200 ly',
-        discoveryYear: '2013',
-        mass: 'Unknown (est. a few Earth masses)',
-        radius: '1.41',
-        temperature: '≈208 K (equilibrium)',
-        orbit: '267.3 days',
-        habitable: true,
-        isExoplanet: true,
-        classificationReason: 'Transit detection in the Kepler-62 system; radius and orbital distance place it in the habitable zone for a K-type star.',
-        description: 'Outer planet of a five-planet system; may be rocky and could sustain liquid water with a suitable atmosphere.',
-        discoveryDetails: 'Found in Kepler transit data (Borucki et al.); habitability models suggest possible surface liquid water under favorable atmospheres.',
-        discoveryMethod: 'Transit',
-        discoveryTeam: 'Kepler Team',
-        publicationDate: '2013-04-18',
-        hostStar: 'Kepler-62',
-        stellarType: 'K-type',
-        orbitalRadius: '0.718 AU',
-        atmosphere: 'Unknown (models suggest CO2-rich possible)',
-        lifePotential: 'Moderate–High (model dependent)',
-        image: 'https://i.imgur.com/qM9nC5B.png'
-    },
+        "kepler-442b": {
+          name: "Kepler-442b",
+          type: "Super-Earth",
+          distance: "≈1200 ly",
+          discoveryYear: "2015",
+          mass: "≈2.36 (est.)",
+          radius: "1.34",
+          temperature: "≈233 K (equilibrium)",
+          orbit: "112.3 days",
+          habitable: true,
+          isExoplanet: true,
+          classificationReason:
+            "Validated by transit analysis; size and insolation put it in the conservative habitable zone of a K-type star.",
+          description:
+            "A well-known potentially habitable super-Earth with a radius only modestly larger than Earth.",
+          discoveryDetails:
+            "Identified in Kepler data and statistically validated as a planet in 2015.",
+          discoveryMethod: "Transit",
+          discoveryTeam: "Kepler Team",
+          publicationDate: "2015-01-06",
+          hostStar: "Kepler-442",
+          stellarType: "K-type main sequence",
+          orbitalRadius: "0.409 AU",
+          atmosphere: "Unknown",
+          lifePotential: "Moderate–High",
+          image: "https://iili.io/K0WHHil.png",
+        },
 
-    'kepler-442b': {
-        name: 'Kepler-442b',
-        type: 'Super-Earth',
-        distance: '≈1200 ly',
-        discoveryYear: '2015',
-        mass: '≈2.36 (est.)',
-        radius: '1.34',
-        temperature: '≈233 K (equilibrium)',
-        orbit: '112.3 days',
-        habitable: true,
-        isExoplanet: true,
-        classificationReason: 'Validated by transit analysis; size and insolation put it in the conservative habitable zone of a K-type star.',
-        description: 'A well-known potentially habitable super-Earth with a radius only modestly larger than Earth.',
-        discoveryDetails: 'Identified in Kepler data and statistically validated as a planet in 2015.',
-        discoveryMethod: 'Transit',
-        discoveryTeam: 'Kepler Team',
-        publicationDate: '2015-01-06',
-        hostStar: 'Kepler-442',
-        stellarType: 'K-type main sequence',
-        orbitalRadius: '0.409 AU',
-        atmosphere: 'Unknown',
-        lifePotential: 'Moderate–High',
-        image: 'https://i.imgur.com/kt0W71i.png'
-    },
+        "gj-667c-c": {
+          name: "GJ 667 Cc",
+          type: "Super-Earth",
+          distance: "23.6 ly",
+          discoveryYear: "2012",
+          mass: "≈4.5",
+          radius: "≈1.5 (estimated)",
+          temperature: "≈277 K (equilibrium, depends on albedo)",
+          orbit: "28.1 days",
+          habitable: true,
+          isExoplanet: true,
+          classificationReason:
+            "Detected by radial velocity in the GJ 667C multi-planet system; mass and orbit place it in the habitable zone.",
+          description:
+            "One of several planets around the nearby M-dwarf GJ 667C; considered potentially habitable under some scenarios.",
+          discoveryDetails:
+            "Discovered via HARPS radial-velocity surveys; follow-up studies refined orbital parameters.",
+          discoveryMethod: "Radial Velocity",
+          discoveryTeam: "HARPS consortium / various authors",
+          publicationDate: "2012-02-16",
+          hostStar: "GJ 667 C",
+          stellarType: "M-dwarf (in a triple-star system)",
+          orbitalRadius: "0.125 AU",
+          atmosphere: "Unknown",
+          lifePotential: "Moderate",
+          image: "https://iili.io/K0VpKHg.png",
+        },
 
-    'gj-667c-c': {
-        name: 'GJ 667 Cc',
-        type: 'Super-Earth',
-        distance: '23.6 ly',
-        discoveryYear: '2012',
-        mass: '≈4.5',
-        radius: '≈1.5 (estimated)',
-        temperature: '≈277 K (equilibrium, depends on albedo)',
-        orbit: '28.1 days',
-        habitable: true,
-        isExoplanet: true,
-        classificationReason: 'Detected by radial velocity in the GJ 667C multi-planet system; mass and orbit place it in the habitable zone.',
-        description: 'One of several planets around the nearby M-dwarf GJ 667C; considered potentially habitable under some scenarios.',
-        discoveryDetails: 'Discovered via HARPS radial-velocity surveys; follow-up studies refined orbital parameters.',
-        discoveryMethod: 'Radial Velocity',
-        discoveryTeam: 'HARPS consortium / various authors',
-        publicationDate: '2012-02-16',
-        hostStar: 'GJ 667 C',
-        stellarType: 'M-dwarf (in a triple-star system)',
-        orbitalRadius: '0.125 AU',
-        atmosphere: 'Unknown',
-        lifePotential: 'Moderate',
-        image: 'https://i.imgur.com/LYWtIdT.png'
-    },
+        "tau-ceti-e": {
+          name: "Tau Ceti e",
+          type: "Super-Earth (candidate, debated)",
+          distance: "11.9 ly",
+          discoveryYear: "2012",
+          mass: "≈4.3 (minimum, M sin i)",
+          radius: "≈1.5 (estimated)",
+          temperature: "≈250 K (equilibrium, estimate)",
+          orbit: "168 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Detected in radial velocity studies of Tau Ceti; some signals and planet claims are debated in literature.",
+          description:
+            "Possible super-Earth around nearby Sun-like star Tau Ceti; its reality and habitability are subjects of debate.",
+          discoveryDetails:
+            "Radial velocity detections reported from long-term spectrograph surveys, but follow-up analyses question signal robustness.",
+          discoveryMethod: "Radial Velocity (candidate)",
+          discoveryTeam: "Various radial-velocity teams",
+          publicationDate: "2012 (initial claims)",
+          hostStar: "Tau Ceti",
+          stellarType: "G-type",
+          orbitalRadius: "0.552 AU",
+          atmosphere: "Unknown",
+          lifePotential: "Uncertain",
+          image: "https://iili.io/K0VDKHG.png",
+        },
 
-    'tau-ceti-e': {
-        name: 'Tau Ceti e',
-        type: 'Super-Earth (candidate, debated)',
-        distance: '11.9 ly',
-        discoveryYear: '2012',
-        mass: '≈4.3 (minimum, M sin i)',
-        radius: '≈1.5 (estimated)',
-        temperature: '≈250 K (equilibrium, estimate)',
-        orbit: '168 days',
-        habitable: false, 
-        isExoplanet: true,
-        classificationReason: 'Detected in radial velocity studies of Tau Ceti; some signals and planet claims are debated in literature.',
-        description: 'Possible super-Earth around nearby Sun-like star Tau Ceti; its reality and habitability are subjects of debate.',
-        discoveryDetails: 'Radial velocity detections reported from long-term spectrograph surveys, but follow-up analyses question signal robustness.',
-        discoveryMethod: 'Radial Velocity (candidate)',
-        discoveryTeam: 'Various radial-velocity teams',
-        publicationDate: '2012 (initial claims)',
-        hostStar: 'Tau Ceti',
-        stellarType: 'G-type',
-        orbitalRadius: '0.552 AU',
-        atmosphere: 'Unknown',
-        lifePotential: 'Uncertain',
-        image: 'https://i.imgur.com/EQcfUfw.png'
-    },
+        "hd-40307g": {
+          name: "HD 40307g",
+          type: "Super-Earth / Mini-Neptune (candidate)",
+          distance: "42 ly",
+          discoveryYear: "2012",
+          mass: "≈7.1 (minimum)",
+          radius: "Unknown (est. >1.5)",
+          temperature: "≈277 K (equilibrium estimate)",
+          orbit: "197.8 days",
+          habitable: true,
+          isExoplanet: true,
+          classificationReason:
+            "Detected by radial velocity around HD 40307; long-period super-Earth candidate in the habitable zone.",
+          description:
+            "A potentially temperate planet around a nearby K-type star—massive enough to be a rocky super-Earth or volatile-rich mini-Neptune.",
+          discoveryDetails:
+            "HARPS radial-velocity analysis revealed multiple planets; planet g is the long-period candidate.",
+          discoveryMethod: "Radial Velocity",
+          discoveryTeam: "HARPS team / Tuomi et al.",
+          publicationDate: "2012-11-27",
+          hostStar: "HD 40307",
+          stellarType: "K-type dwarf",
+          orbitalRadius: "0.60–0.65 AU (est.)",
+          atmosphere: "Unknown",
+          lifePotential: "Moderate (model dependent)",
+          image:
+            "https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/neptunelike.webp",
+        },
 
-    'hd-40307g': {
-        name: 'HD 40307g',
-        type: 'Super-Earth / Mini-Neptune (candidate)',
-        distance: '42 ly',
-        discoveryYear: '2012',
-        mass: '≈7.1 (minimum)',
-        radius: 'Unknown (est. >1.5)',
-        temperature: '≈277 K (equilibrium estimate)',
-        orbit: '197.8 days',
-        habitable: true,
-        isExoplanet: true,
-        classificationReason: 'Detected by radial velocity around HD 40307; long-period super-Earth candidate in the habitable zone.',
-        description: 'A potentially temperate planet around a nearby K-type star—massive enough to be a rocky super-Earth or volatile-rich mini-Neptune.',
-        discoveryDetails: 'HARPS radial-velocity analysis revealed multiple planets; planet g is the long-period candidate.',
-        discoveryMethod: 'Radial Velocity',
-        discoveryTeam: 'HARPS team / Tuomi et al.',
-        publicationDate: '2012-11-27',
-        hostStar: 'HD 40307',
-        stellarType: 'K-type dwarf',
-        orbitalRadius: '0.60–0.65 AU (est.)',
-        atmosphere: 'Unknown',
-        lifePotential: 'Moderate (model dependent)',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/neptunelike.webp'
-    },
+        "k2-18b": {
+          name: "K2-18b",
+          type: "Mini-Neptune / Water World",
+          distance: "124 ly",
+          discoveryYear: "2015",
+          mass: "≈8.6",
+          radius: "2.6",
+          temperature: "≈300 K (equilibrium varies)",
+          orbit: "32.9 days",
+          habitable: true,
+          isExoplanet: true,
+          classificationReason:
+            "Transit detection plus atmospheric spectroscopy revealing water vapor features; mass and radius indicate volatile-rich world.",
+          description:
+            "A temperate mini-Neptune where water vapor was detected in the atmosphere — one of the best targets for atmospheric studies.",
+          discoveryDetails:
+            "Discovered in K2 (Kepler repurposed) data; Hubble and other telescopes observed water vapor signatures in transmission spectra.",
+          discoveryMethod: "Transit & Radial Velocity",
+          discoveryTeam: "K2 mission, follow-up teams (e.g., Benneke et al.)",
+          publicationDate: "2015-07-05",
+          hostStar: "K2-18",
+          stellarType: "M-dwarf",
+          orbitalRadius: "0.142 AU",
+          atmosphere: "Water vapor detected (H2-rich envelope possible)",
+          lifePotential: "Moderate (depends on surface conditions)",
+          image: "https://iili.io/K0VZwYJ.png",
+        },
 
-    'k2-18b': {
-        name: 'K2-18b',
-        type: 'Mini-Neptune / Water World',
-        distance: '124 ly',
-        discoveryYear: '2015',
-        mass: '≈8.6',
-        radius: '2.6',
-        temperature: '≈300 K (equilibrium varies)',
-        orbit: '32.9 days',
-        habitable: true,
-        isExoplanet: true,
-        classificationReason: 'Transit detection plus atmospheric spectroscopy revealing water vapor features; mass and radius indicate volatile-rich world.',
-        description: 'A temperate mini-Neptune where water vapor was detected in the atmosphere — one of the best targets for atmospheric studies.',
-        discoveryDetails: 'Discovered in K2 (Kepler repurposed) data; Hubble and other telescopes observed water vapor signatures in transmission spectra.',
-        discoveryMethod: 'Transit & Radial Velocity',
-        discoveryTeam: 'K2 mission, follow-up teams (e.g., Benneke et al.)',
-        publicationDate: '2015-07-05',
-        hostStar: 'K2-18',
-        stellarType: 'M-dwarf',
-        orbitalRadius: '0.142 AU',
-        atmosphere: 'Water vapor detected (H2-rich envelope possible)',
-        lifePotential: 'Moderate (depends on surface conditions)',
-        image: 'https://i.imgur.com/8jGUNj1.png'
-    },
+        "wasp-17b": {
+          name: "WASP-17b",
+          type: "Inflated Hot Jupiter",
+          distance: "≈1000 ly",
+          discoveryYear: "2009",
+          mass: "0.49 Jupiter",
+          radius: "1.93 Jupiter radii",
+          temperature: "≈1400 K",
+          orbit: "3.7 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Large radius and transit detection around WASP-17 confirm planetary nature; notable for retrograde orbit.",
+          description:
+            "One of the largest known exoplanets (very low density) and may orbit in a retrograde orientation.",
+          discoveryDetails:
+            "Found by the WASP survey via transit photometry; follow-up radial velocity confirmed mass.",
+          discoveryMethod: "Transit & Radial Velocity",
+          discoveryTeam: "WASP Collaboration",
+          publicationDate: "2009-08-11",
+          hostStar: "WASP-17",
+          stellarType: "F-type",
+          orbitalRadius: "0.051 AU",
+          atmosphere: "Extended, likely H/He with heavy elements",
+          lifePotential: "None",
+          image: "https://iili.io/K0Xpeql.png",
+        },
 
-    'wasp-17b': {
-        name: 'WASP-17b',
-        type: 'Inflated Hot Jupiter',
-        distance: '≈1000 ly',
-        discoveryYear: '2009',
-        mass: '0.49 Jupiter',
-        radius: '1.93 Jupiter radii',
-        temperature: '≈1400 K',
-        orbit: '3.7 days',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Large radius and transit detection around WASP-17 confirm planetary nature; notable for retrograde orbit.',
-        description: 'One of the largest known exoplanets (very low density) and may orbit in a retrograde orientation.',
-        discoveryDetails: 'Found by the WASP survey via transit photometry; follow-up radial velocity confirmed mass.',
-        discoveryMethod: 'Transit & Radial Velocity',
-        discoveryTeam: 'WASP Collaboration',
-        publicationDate: '2009-08-11',
-        hostStar: 'WASP-17',
-        stellarType: 'F-type',
-        orbitalRadius: '0.051 AU',
-        atmosphere: 'Extended, likely H/He with heavy elements',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/gasgiant.webp'
-    },
+        "wasp-121b": {
+          name: "WASP-121b",
+          type: "Ultra-hot Jupiter",
+          distance: "≈900 ly",
+          discoveryYear: "2015",
+          mass: "1.18 Jupiter",
+          radius: "1.81 Jupiter radii",
+          temperature: "≈2500 K",
+          orbit: "1.27 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Transit detections and spectroscopic follow-up show an extremely hot gas giant with atmospheric spectral features.",
+          description:
+            "An ultra-hot Jupiter with detected metal atoms and thermal inversion; one of the best-studied hot exoplanet atmospheres.",
+          discoveryDetails:
+            "Found by WASP photometry with spectroscopic follow up; HST and ground instruments detected metals in the atmosphere.",
+          discoveryMethod: "Transit",
+          discoveryTeam: "WASP Collaboration",
+          publicationDate: "2016-01-26",
+          hostStar: "WASP-121",
+          stellarType: "F6-type",
+          orbitalRadius: "0.025 AU",
+          atmosphere: "Metal atoms (Fe, Mg), H/He; thermal inversion",
+          lifePotential: "None",
+          image: "https://iili.io/K0VLQSf.png",
+        },
 
-    'wasp-121b': {
-        name: 'WASP-121b',
-        type: 'Ultra-hot Jupiter',
-        distance: '≈900 ly',
-        discoveryYear: '2015',
-        mass: '1.18 Jupiter',
-        radius: '1.81 Jupiter radii',
-        temperature: '≈2500 K',
-        orbit: '1.27 days',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit detections and spectroscopic follow-up show an extremely hot gas giant with atmospheric spectral features.',
-        description: 'An ultra-hot Jupiter with detected metal atoms and thermal inversion; one of the best-studied hot exoplanet atmospheres.',
-        discoveryDetails: 'Found by WASP photometry with spectroscopic follow up; HST and ground instruments detected metals in the atmosphere.',
-        discoveryMethod: 'Transit',
-        discoveryTeam: 'WASP Collaboration',
-        publicationDate: '2016-01-26',
-        hostStar: 'WASP-121',
-        stellarType: 'F6-type',
-        orbitalRadius: '0.025 AU',
-        atmosphere: 'Metal atoms (Fe, Mg), H/He; thermal inversion',
-        lifePotential: 'None',
-        image: 'https://i.imgur.com/FkjK8zM.png'
-    },
+        "kepler-69c": {
+          name: "Kepler-69c",
+          type: "Super-Earth / Mini-Neptune (candidate)",
+          distance: "≈2600 ly",
+          discoveryYear: "2013",
+          mass: "Unknown (est. few Earth masses)",
+          radius: "1.7",
+          temperature: "≈300 K (est.)",
+          orbit: "242.5 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Transit detection in Kepler data; initial interest as potential habitable-zone planet but later found to likely be interior to HZ or larger-than-rocky.",
+          description:
+            "Initially flagged as potentially habitable, but uncertainties in composition and insolation make habitability unlikely.",
+          discoveryDetails:
+            "Detected by Kepler; validation and follow-up refined properties but composition remains uncertain.",
+          discoveryMethod: "Transit",
+          discoveryTeam: "Kepler Team",
+          publicationDate: "2013-04-18",
+          hostStar: "Kepler-69",
+          stellarType: "G-type",
+          orbitalRadius: "0.64 AU (est.)",
+          atmosphere: "Unknown",
+          lifePotential: "Low",
+          image: "https://iili.io/K0V6W1j.png",
+        },
 
-    'kepler-69c': {
-        name: 'Kepler-69c',
-        type: 'Super-Earth / Mini-Neptune (candidate)',
-        distance: '≈2600 ly',
-        discoveryYear: '2013',
-        mass: 'Unknown (est. few Earth masses)',
-        radius: '1.7',
-        temperature: '≈300 K (est.)',
-        orbit: '242.5 days',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit detection in Kepler data; initial interest as potential habitable-zone planet but later found to likely be interior to HZ or larger-than-rocky.',
-        description: 'Initially flagged as potentially habitable, but uncertainties in composition and insolation make habitability unlikely.',
-        discoveryDetails: 'Detected by Kepler; validation and follow-up refined properties but composition remains uncertain.',
-        discoveryMethod: 'Transit',
-        discoveryTeam: 'Kepler Team',
-        publicationDate: '2013-04-18',
-        hostStar: 'Kepler-69',
-        stellarType: 'G-type',
-        orbitalRadius: '0.64 AU (est.)',
-        atmosphere: 'Unknown',
-        lifePotential: 'Low',
-        image: 'https://i.imgur.com/55cSXNR.png'
-    },
+        "tres-2b": {
+          name: "TrES-2b",
+          type: "Hot Jupiter (very dark)",
+          distance: "750 ly",
+          discoveryYear: "2006",
+          mass: "1.2 Jupiter",
+          radius: "1.2 Jupiter radii",
+          temperature: "≈1500 K",
+          orbit: "2.47 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Transiting planet with very low albedo measured; confirmed by transit and radial velocity.",
+          description:
+            "Famous for being extremely dark (reflects very little light) — one of the least reflective planets known.",
+          discoveryDetails:
+            "Found by the TrES network; follow-up confirmed mass and very low geometric albedo.",
+          discoveryMethod: "Transit & Radial Velocity",
+          discoveryTeam: "TrES Consortium",
+          publicationDate: "2006-08-22",
+          hostStar: "GSC 03549-02811",
+          stellarType: "G-type",
+          orbitalRadius: "0.0356 AU",
+          atmosphere: "Absorbing (low albedo), H/He dominated",
+          lifePotential: "None",
+          image: "https://iili.io/K0VgUBf.png",
+        },
 
-    'tres-2b': {
-        name: 'TrES-2b',
-        type: 'Hot Jupiter (very dark)',
-        distance: '750 ly',
-        discoveryYear: '2006',
-        mass: '1.2 Jupiter',
-        radius: '1.2 Jupiter radii',
-        temperature: '≈1500 K',
-        orbit: '2.47 days',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transiting planet with very low albedo measured; confirmed by transit and radial velocity.',
-        description: 'Famous for being extremely dark (reflects very little light) — one of the least reflective planets known.',
-        discoveryDetails: 'Found by the TrES network; follow-up confirmed mass and very low geometric albedo.',
-        discoveryMethod: 'Transit & Radial Velocity',
-        discoveryTeam: 'TrES Consortium',
-        publicationDate: '2006-08-22',
-        hostStar: 'GSC 03549-02811',
-        stellarType: 'G-type',
-        orbitalRadius: '0.0356 AU',
-        atmosphere: 'Absorbing (low albedo), H/He dominated',
-        lifePotential: 'None',
-        image: 'https://i.imgur.com/xaLB9mx.png'
-    },
+        "corot-7b": {
+          name: "CoRoT-7b",
+          type: "Rocky (Ultra-short period)",
+          distance: "≈490 ly",
+          discoveryYear: "2009",
+          mass: "≈4.8",
+          radius: "1.58",
+          temperature: "≈2000 K (dayside)",
+          orbit: "0.85 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Transit detection with measured mass implies very high density consistent with a rocky world.",
+          description:
+            "An extremely hot rocky world with a very short orbital period; one of the first super-Earths with mass measured.",
+          discoveryDetails:
+            "Detected by the CoRoT mission; radial velocity follow-up measured mass despite stellar activity.",
+          discoveryMethod: "Transit & Radial Velocity",
+          discoveryTeam: "CoRoT Consortium",
+          publicationDate: "2009-02-03",
+          hostStar: "CoRoT-7",
+          stellarType: "G-type",
+          orbitalRadius: "0.0172 AU",
+          atmosphere: "Likely none (rock vapor possible)",
+          lifePotential: "None",
+          image: "https://iili.io/K0V8BJ1.png",
+        },
 
-    'corot-7b': {
-        name: 'CoRoT-7b',
-        type: 'Rocky (Ultra-short period)',
-        distance: '≈490 ly',
-        discoveryYear: '2009',
-        mass: '≈4.8',
-        radius: '1.58',
-        temperature: '≈2000 K (dayside)',
-        orbit: '0.85 days',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit detection with measured mass implies very high density consistent with a rocky world.',
-        description: 'An extremely hot rocky world with a very short orbital period; one of the first super-Earths with mass measured.',
-        discoveryDetails: 'Detected by the CoRoT mission; radial velocity follow-up measured mass despite stellar activity.',
-        discoveryMethod: 'Transit & Radial Velocity',
-        discoveryTeam: 'CoRoT Consortium',
-        publicationDate: '2009-02-03',
-        hostStar: 'CoRoT-7',
-        stellarType: 'G-type',
-        orbitalRadius: '0.0172 AU',
-        atmosphere: 'Likely none (rock vapor possible)',
-        lifePotential: 'None',
-        image: 'https://i.imgur.com/Kx9r6ch.png'
-    },
+        "hd-189733b": {
+          name: "HD 189733b",
+          type: "Hot Jupiter",
+          distance: "64.5 ly",
+          discoveryYear: "2005",
+          mass: "1.14 Jupiter",
+          radius: "1.14 Jupiter radii",
+          temperature: "≈1200 K",
+          orbit: "2.22 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Well-characterized transiting hot Jupiter with extensive spectroscopic atmosphere studies.",
+          description:
+            "One of the best-studied atmospheres (sodium, water, hazes); deep blue color in some observations due to scattering.",
+          discoveryDetails:
+            "Detected by radial velocity and transit; numerous follow-up studies with HST/Spitzer.",
+          discoveryMethod: "Transit & Radial Velocity",
+          discoveryTeam:
+            "Ground-based radial-velocity teams and transit observers",
+          publicationDate: "2005-10-05",
+          hostStar: "HD 189733",
+          stellarType: "K-type",
+          orbitalRadius: "0.031 AU",
+          atmosphere: "H2O, Na, hazes, silicate clouds (studies show)",
+          lifePotential: "None",
+          image:
+            "https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/hd-189733-b.webp",
+        },
 
-    'hd-189733b': {
-        name: 'HD 189733b',
-        type: 'Hot Jupiter',
-        distance: '64.5 ly',
-        discoveryYear: '2005',
-        mass: '1.14 Jupiter',
-        radius: '1.14 Jupiter radii',
-        temperature: '≈1200 K',
-        orbit: '2.22 days',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Well-characterized transiting hot Jupiter with extensive spectroscopic atmosphere studies.',
-        description: 'One of the best-studied atmospheres (sodium, water, hazes); deep blue color in some observations due to scattering.',
-        discoveryDetails: 'Detected by radial velocity and transit; numerous follow-up studies with HST/Spitzer.',
-        discoveryMethod: 'Transit & Radial Velocity',
-        discoveryTeam: 'Ground-based radial-velocity teams and transit observers',
-        publicationDate: '2005-10-05',
-        hostStar: 'HD 189733',
-        stellarType: 'K-type',
-        orbitalRadius: '0.031 AU',
-        atmosphere: 'H2O, Na, hazes, silicate clouds (studies show)',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/hd-189733-b.webp'
-    },
+        "hd-97658b": {
+          name: "HD 97658b",
+          type: "Super-Earth / Mini-Neptune",
+          distance: "≈70 ly",
+          discoveryYear: "2011",
+          mass: "7.55",
+          radius: "2.34",
+          temperature: "≈730 K",
+          orbit: "9.49 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Transit and radial velocity measurements confirm a Neptune/super-Earth class planet.",
+          description:
+            "A close-in super-Earth/mini-Neptune around a bright K-dwarf — good for follow-up atmospheric studies.",
+          discoveryDetails:
+            "Discovered by radial velocity and later confirmed in transit by MOST/Spitzer observations.",
+          discoveryMethod: "Radial Velocity & Transit",
+          discoveryTeam: "Multiple teams (RV discovery, transit confirmations)",
+          publicationDate: "2011-12-20",
+          hostStar: "HD 97658",
+          stellarType: "K-type",
+          orbitalRadius: "0.079 AU",
+          atmosphere: "Possible H/He envelope (uncertain)",
+          lifePotential: "Low",
+          image: "https://iili.io/K0Vezx4.png",
+        },
 
-    'hd-97658b': {
-        name: 'HD 97658b',
-        type: 'Super-Earth / Mini-Neptune',
-        distance: '≈70 ly',
-        discoveryYear: '2011',
-        mass: '7.55',
-        radius: '2.34',
-        temperature: '≈730 K',
-        orbit: '9.49 days',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit and radial velocity measurements confirm a Neptune/super-Earth class planet.',
-        description: 'A close-in super-Earth/mini-Neptune around a bright K-dwarf — good for follow-up atmospheric studies.',
-        discoveryDetails: 'Discovered by radial velocity and later confirmed in transit by MOST/Spitzer observations.',
-        discoveryMethod: 'Radial Velocity & Transit',
-        discoveryTeam: 'Multiple teams (RV discovery, transit confirmations)',
-        publicationDate: '2011-12-20',
-        hostStar: 'HD 97658',
-        stellarType: 'K-type',
-        orbitalRadius: '0.079 AU',
-        atmosphere: 'Possible H/He envelope (uncertain)',
-        lifePotential: 'Low',
-        image: 'https://i.imgur.com/Toex0t8.png'
-    },
+        "kepler-10c": {
+          name: "Kepler-10c",
+          type: "Mega-Earth / mini-Neptune (debated)",
+          distance: "≈560 ly",
+          discoveryYear: "2014",
+          mass: "≈17.2",
+          radius: "2.35",
+          temperature: "≈485 K",
+          orbit: "45.3 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            'Mass and radius measurements placed it as a very high-mass rocky planet ("mega-Earth") though composition interpretations vary.',
+          description:
+            'Originally described as a "mega-Earth" due to high mass and modest radius; composition still discussed (rocky vs gaseous).',
+          discoveryDetails:
+            "Kepler detection with RV follow-up (HARPS-N) measured mass leading to the mega-Earth claim.",
+          discoveryMethod: "Transit & Radial Velocity",
+          discoveryTeam: "Kepler Team & HARPS-N follow-up",
+          publicationDate: "2014-05-22",
+          hostStar: "Kepler-10",
+          stellarType: "G-type",
+          orbitalRadius: "0.24 AU",
+          atmosphere: "Unknown",
+          lifePotential: "None",
+          image: "https://iili.io/K0VwnOx.png",
+        },
 
-    'kepler-10c': {
-        name: 'Kepler-10c',
-        type: 'Mega-Earth / mini-Neptune (debated)',
-        distance: '≈560 ly',
-        discoveryYear: '2014',
-        mass: '≈17.2',
-        radius: '2.35',
-        temperature: '≈485 K',
-        orbit: '45.3 days',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Mass and radius measurements placed it as a very high-mass rocky planet ("mega-Earth") though composition interpretations vary.',
-        description: 'Originally described as a "mega-Earth" due to high mass and modest radius; composition still discussed (rocky vs gaseous).',
-        discoveryDetails: 'Kepler detection with RV follow-up (HARPS-N) measured mass leading to the mega-Earth claim.',
-        discoveryMethod: 'Transit & Radial Velocity',
-        discoveryTeam: 'Kepler Team & HARPS-N follow-up',
-        publicationDate: '2014-05-22',
-        hostStar: 'Kepler-10',
-        stellarType: 'G-type',
-        orbitalRadius: '0.24 AU',
-        atmosphere: 'Unknown',
-        lifePotential: 'None',
-        image: 'https://i.imgur.com/P8dxPXP.png'
-    },
+        "lhs-3844b": {
+          name: "LHS 3844b",
+          type: "Rocky (Earth-size)",
+          distance: "48 ly",
+          discoveryYear: "2018",
+          mass: "Unknown (upper limits)",
+          radius: "1.32",
+          temperature: "≈770 K",
+          orbit: "0.46 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Transit detection around a nearby M-dwarf; Spitzer phase-curve observations show little/no atmosphere.",
+          description:
+            "A hot rocky world with evidence suggesting a bare rock (no substantial atmosphere).",
+          discoveryDetails:
+            "Discovered by TESS photometry and validated with Spitzer observations.",
+          discoveryMethod: "Transit",
+          discoveryTeam: "TESS / Follow-up teams",
+          publicationDate: "2018-08-01",
+          hostStar: "LHS 3844",
+          stellarType: "M-dwarf",
+          orbitalRadius: "0.006 AU",
+          atmosphere:
+            "Likely none (observational limits suggest negligible atmosphere)",
+          lifePotential: "None",
+          image: "https://iili.io/K0VXNOQ.png",
+        },
 
-    'lhs-3844b': {
-        name: 'LHS 3844b',
-        type: 'Rocky (Earth-size)',
-        distance: '48 ly',
-        discoveryYear: '2018',
-        mass: 'Unknown (upper limits)',
-        radius: '1.32',
-        temperature: '≈770 K',
-        orbit: '0.46 days',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit detection around a nearby M-dwarf; Spitzer phase-curve observations show little/no atmosphere.',
-        description: 'A hot rocky world with evidence suggesting a bare rock (no substantial atmosphere).',
-        discoveryDetails: 'Discovered by TESS photometry and validated with Spitzer observations.',
-        discoveryMethod: 'Transit',
-        discoveryTeam: 'TESS / Follow-up teams',
-        publicationDate: '2018-08-01',
-        hostStar: 'LHS 3844',
-        stellarType: 'M-dwarf',
-        orbitalRadius: '0.006 AU',
-        atmosphere: 'Likely none (observational limits suggest negligible atmosphere)',
-        lifePotential: 'None',
-        image: 'https://i.imgur.com/yufjhyn.png'
-    },
+        "gliese-436b": {
+          name: "GJ 436b",
+          type: "Warm Neptune",
+          distance: "33 ly",
+          discoveryYear: "2004",
+          mass: "0.073 Jupiter (~23 Earths)",
+          radius: "0.38 Jupiter (~4.2 Earth radii)",
+          temperature: "≈712 K",
+          orbit: "2.64 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Detected via radial velocity and transits; shows escaping atmosphere (hydrogen tail).",
+          description:
+            "A warm Neptune with detected atmospheric escape — notable for extended hydrogen cloud.",
+          discoveryDetails:
+            "RV detection with transits observed later; UV observations revealed escape.",
+          discoveryMethod: "Radial Velocity & Transit",
+          discoveryTeam:
+            "Butler et al. (RV detection) and later transit observers",
+          publicationDate: "2004-04-07",
+          hostStar: "GJ 436",
+          stellarType: "M-dwarf",
+          orbitalRadius: "0.0287 AU",
+          atmosphere: "H/He with escaping hydrogen envelope",
+          lifePotential: "None",
+          image:
+            "https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/neptunelike.webp",
+        },
 
-    'gliese-436b': {
-        name: 'GJ 436b',
-        type: 'Warm Neptune',
-        distance: '33 ly',
-        discoveryYear: '2004',
-        mass: '0.073 Jupiter (~23 Earths)',
-        radius: '0.38 Jupiter (~4.2 Earth radii)',
-        temperature: '≈712 K',
-        orbit: '2.64 days',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Detected via radial velocity and transits; shows escaping atmosphere (hydrogen tail).',
-        description: 'A warm Neptune with detected atmospheric escape — notable for extended hydrogen cloud.',
-        discoveryDetails: 'RV detection with transits observed later; UV observations revealed escape.',
-        discoveryMethod: 'Radial Velocity & Transit',
-        discoveryTeam: 'Butler et al. (RV detection) and later transit observers',
-        publicationDate: '2004-04-07',
-        hostStar: 'GJ 436',
-        stellarType: 'M-dwarf',
-        orbitalRadius: '0.0287 AU',
-        atmosphere: 'H/He with escaping hydrogen envelope',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/neptunelike.webp'
-    },
+        "hat-p-11b": {
+          name: "HAT-P-11b",
+          type: "Warm Neptune / mini-Neptune",
+          distance: "123 ly",
+          discoveryYear: "2008",
+          mass: "0.081 Jupiter (~25.7 Earths)",
+          radius: "0.422 Jupiter (~4.7 Earth radii)",
+          temperature: "≈878 K",
+          orbit: "4.89 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Transiting planet with measured mass; atmosphere studies show water and other signatures.",
+          description:
+            "Well-studied Neptune-like planet with atmospheric detections (H2O) in transmission spectra.",
+          discoveryDetails:
+            "Found by HATNet (transit) and confirmed by RV; HST/Spitzer contributed to atmospheric study.",
+          discoveryMethod: "Transit & Radial Velocity",
+          discoveryTeam: "HATNet Consortium",
+          publicationDate: "2009-05-12",
+          hostStar: "HAT-P-11",
+          stellarType: "K-type",
+          orbitalRadius: "0.053 AU",
+          atmosphere: "H2O detected; H/He envelope",
+          lifePotential: "None",
+          image: "https://iili.io/K0Vze4e.png",
+        },
 
-    'hat-p-11b': {
-        name: 'HAT-P-11b',
-        type: 'Warm Neptune / mini-Neptune',
-        distance: '123 ly',
-        discoveryYear: '2008',
-        mass: '0.081 Jupiter (~25.7 Earths)',
-        radius: '0.422 Jupiter (~4.7 Earth radii)',
-        temperature: '≈878 K',
-        orbit: '4.89 days',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transiting planet with measured mass; atmosphere studies show water and other signatures.',
-        description: 'Well-studied Neptune-like planet with atmospheric detections (H2O) in transmission spectra.',
-        discoveryDetails: 'Found by HATNet (transit) and confirmed by RV; HST/Spitzer contributed to atmospheric study.',
-        discoveryMethod: 'Transit & Radial Velocity',
-        discoveryTeam: 'HATNet Consortium',
-        publicationDate: '2009-05-12',
-        hostStar: 'HAT-P-11',
-        stellarType: 'K-type',
-        orbitalRadius: '0.053 AU',
-        atmosphere: 'H2O detected; H/He envelope',
-        lifePotential: 'None',
-        image: 'https://i.imgur.com/LJOfMef.png'
-    },
+        "wasp-39b": {
+          name: "WASP-39b",
+          type: "Saturn-like inflated gas giant",
+          distance: "700 ly",
+          discoveryYear: "2011",
+          mass: "0.28 Jupiter",
+          radius: "1.27 Jupiter radii",
+          temperature: "≈1116 K",
+          orbit: "4.055 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Transit detection and follow-up spectroscopy revealed clear atmospheric features (e.g., sodium, water).",
+          description:
+            "Inflated, low-density gas giant with strong atmospheric spectral signatures — useful benchmark for JWST studies.",
+          discoveryDetails:
+            "Found by WASP; HST and ground-based spectroscopy characterized atmosphere.",
+          discoveryMethod: "Transit",
+          discoveryTeam: "WASP Collaboration",
+          publicationDate: "2011-01-17",
+          hostStar: "WASP-39",
+          stellarType: "G-type",
+          orbitalRadius: "0.0486 AU",
+          atmosphere: "H2O, Na, CO2 signatures reported",
+          lifePotential: "None",
+          image:
+            "https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/wasp-39-b.webp",
+        },
 
-    'wasp-39b': {
-        name: 'WASP-39b',
-        type: 'Saturn-like inflated gas giant',
-        distance: '700 ly',
-        discoveryYear: '2011',
-        mass: '0.28 Jupiter',
-        radius: '1.27 Jupiter radii',
-        temperature: '≈1116 K',
-        orbit: '4.055 days',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit detection and follow-up spectroscopy revealed clear atmospheric features (e.g., sodium, water).',
-        description: 'Inflated, low-density gas giant with strong atmospheric spectral signatures — useful benchmark for JWST studies.',
-        discoveryDetails: 'Found by WASP; HST and ground-based spectroscopy characterized atmosphere.',
-        discoveryMethod: 'Transit',
-        discoveryTeam: 'WASP Collaboration',
-        publicationDate: '2011-01-17',
-        hostStar: 'WASP-39',
-        stellarType: 'G-type',
-        orbitalRadius: '0.0486 AU',
-        atmosphere: 'H2O, Na, CO2 signatures reported',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/wasp-39-b.webp'
-    },
+        "kepler-37b": {
+          name: "Kepler-37b",
+          type: "Sub-Earth / Rocky",
+          distance: "≈ 2100 ly",
+          discoveryYear: "2013",
+          mass: "Unknown (very small, upper limits)",
+          radius: "0.34 Earth radii",
+          temperature: "≈718 K",
+          orbit: "13.37 days",
+          orbitalRadius: "≈0.1 AU",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Transit detection around a quiet star; radius very small (smaller than Earth).",
+          description:
+            "One of the smallest exoplanets known, extremely hot due to close orbit.",
+          discoveryDetails:
+            "Kepler mission; size measured via transit and stellar parameters via asteroseismology.",
+          discoveryMethod: "Transit",
+          hostStar: "Kepler-37",
+          stellarType: "G-type (smaller than Sun)",
+          atmosphere: "Negligible (very hot, small planet)",
+          lifePotential: "None",
+          image:
+            "https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/terrestrial.webp",
+        },
 
-    <!-- 30 -->
-    
-    'kepler-296d': {
-        name: 'Kepler-296d',
-        type: 'Super-Earth / Mini-Neptune',
-        distance: '≈ 980 ly',
-        discoveryYear: '2014',
-        mass: '5.02 Earth masses',
-        radius: '2.09 Earth radii',
-        temperature: 'Unknown',
-        orbit: '19.9 days',
-        orbitalRadius: '≈ 0.118 AU',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Detected via transit; mass and radius in range of super-Earth / mini-Neptune.',
-        description: 'Larger than Earth, maybe volatile rich, likely not rocky.',
-        discoveryDetails: 'Kepler mission transit detection; further validation studies.',
-        discoveryMethod: 'Transit',
-        hostStar: 'Kepler-296',
-        stellarType: 'M-dwarf / late K-type',
-        atmosphere: 'Unknown',
-        lifePotential: 'Low',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/neptunelike.webp'
-    },
+        "wasp-39b": {
+          name: "WASP-39b",
+          type: "Saturn-like inflated gas giant",
+          distance: "700 ly",
+          discoveryYear: "2011",
+          mass: "0.28 Jupiter",
+          radius: "1.27 Jupiter radii",
+          temperature: "≈1116 K",
+          orbit: "4.055 days",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Transit detection and follow-up spectroscopy revealed clear atmospheric features (e.g., sodium, water).",
+          description:
+            "Inflated, low-density gas giant with strong atmospheric spectral signatures — useful benchmark for JWST studies.",
+          discoveryDetails:
+            "Found by WASP; HST and ground-based spectroscopy characterized atmosphere.",
+          discoveryMethod: "Transit",
+          discoveryTeam: "WASP Collaboration",
+          publicationDate: "2011-01-17",
+          hostStar: "WASP-39",
+          stellarType: "G-type",
+          orbitalRadius: "0.0486 AU",
+          atmosphere: "H2O, Na, CO2 signatures reported",
+          lifePotential: "None",
+          image:
+            "https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/wasp-39-b.webp",
+        },
 
-    'hd-89345b': {
-        name: 'HD 89345 b',
-        type: 'Neptune-like',
-        distance: 'Unknown',
-        discoveryYear: '2018',
-        mass: '≈35.7 Earth masses',
-        radius: '≈6.9 Earth radii (0.616 Jupiter)',
-        temperature: '1059 K',
-        orbit: '11.8143 days',
-        orbitalRadius: '0.1086 AU',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit + RV data; low density and short period.',
-        description: 'Warm Neptune-like planet, fairly close in, very hot.',
-        discoveryDetails: 'Detected by K2; follow-up via radial velocity.',
-        discoveryMethod: 'Transit & Radial Velocity',
-        hostStar: 'HD 89345',
-        stellarType: 'G5V–G6V',
-        atmosphere: 'Likely thick H/He envelope',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/neptunelike.webp'
-    },
+        "k2-38b": {
+          name: "K2-38b",
+          type: "Dense Super-Earth",
+          distance: "Unknown",
+          discoveryYear: "2016",
+          mass: "7.3 Earth masses",
+          radius: "1.54 Earth radii",
+          temperature: "≈1266 K",
+          orbit: "4.01593 days",
+          orbitalRadius: "≈0.05 AU",
+          habitable: false,
+          isExoplanet: true,
+          classificationReason:
+            "Transit + RV; extremely high density implies rocky/iron composition.",
+          description:
+            "Very dense super-Earth, likely iron-rich core, very hot due to close orbit.",
+          discoveryDetails:
+            "Detected in K2 mission; follow-ups measured mass and radius precisely.",
+          discoveryMethod: "Transit & Radial Velocity",
+          hostStar: "K2-38",
+          stellarType: "Sun-like (G/K-type)",
+          atmosphere: "Probably thin or stripped due to strong irradiation",
+          lifePotential: "None",
+          image:
+            "https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/superearth.webp",
+        },
+      };
 
-    'kepler-37b': {
-        name: 'Kepler-37b',
-        type: 'Sub-Earth / Rocky',
-        distance: '≈ 2100 ly',
-        discoveryYear: '2013',
-        mass: 'Unknown (very small, upper limits)',
-        radius: '0.34 Earth radii',
-        temperature: '≈718 K',
-        orbit: '13.37 days',
-        orbitalRadius: '≈0.1 AU',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit detection around a quiet star; radius very small (smaller than Earth).',
-        description: 'One of the smallest exoplanets known, extremely hot due to close orbit.',
-        discoveryDetails: 'Kepler mission; size measured via transit and stellar parameters via asteroseismology.',
-        discoveryMethod: 'Transit',
-        hostStar: 'Kepler-37',
-        stellarType: 'G-type (smaller than Sun)',
-        atmosphere: 'Negligible (very hot, small planet)',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/terrestrial.webp'
-    },
+      // Current filter state
+      let currentFilter = "all";
+      let filteredExoplanets = { ...exoplanets };
 
-    'k2-38b': {
-        name: 'K2-38b',
-        type: 'Dense Super-Earth',
-        distance: 'Unknown',
-        discoveryYear: '2016',
-        mass: '7.3 Earth masses',
-        radius: '1.54 Earth radii',
-        temperature: '≈1266 K',
-        orbit: '4.01593 days',
-        orbitalRadius: '≈0.05 AU',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit + RV; extremely high density implies rocky/iron composition.',
-        description: 'Very dense super-Earth, likely iron-rich core, very hot due to close orbit.',
-        discoveryDetails: 'Detected in K2 mission; follow-ups measured mass and radius precisely.',
-        discoveryMethod: 'Transit & Radial Velocity',
-        hostStar: 'K2-38',
-        stellarType: 'Sun-like (G/K-type)',
-        atmosphere: 'Probably thin or stripped due to strong irradiation',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/superearth.webp'
-    },
+      // Generate cards based on current filter
+      function generateCards() {
+        const cardsContainer = document.getElementById("cardsContainer");
+        cardsContainer.innerHTML = "";
 
-    'wasp-14b': {
-        name: 'WASP-14b',
-        type: 'Massive Hot Jupiter / Super-Jupiter',
-        distance: '≈ 230 ly',
-        discoveryYear: '2008',
-        mass: '7.725 Jupiter masses',
-        radius: '1.259 Jupiter radii',
-        temperature: '≈2800 K',
-        orbit: '2.243756 days',
-        orbitalRadius: '≈0.037 AU',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit + RV; very high mass and density; close orbit.',
-        description: 'Very massive hot Jupiter, very hot and close to its star; one of the densest known among hot Jupiters.',
-        discoveryDetails: 'SuperWASP detection with follow-up RV.',
-        discoveryMethod: 'Transit & Radial Velocity',
-        hostStar: 'WASP-14',
-        stellarType: 'F5-type',
-        atmosphere: 'Likely H/He; strong atmospheric dynamics due to high temperature',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/gasgiant.webp'
-    },
-
-    'wasp-130b': {
-        name: 'WASP-130b',
-        type: 'Warm Jupiter',
-        distance: 'Unknown',
-        discoveryYear: '2016',
-        mass: '1.23 Jupiter masses',
-        radius: '0.89 Jupiter radii',
-        temperature: 'Unknown',
-        orbit: '11.6 days',
-        orbitalRadius: '≈0.1–0.2 AU',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit observations from WASP-South with follow-ups.',
-        description: 'Warm Jupiter-class planet detected in WASP-South.',
-        discoveryDetails: 'Detected by WASP-South and confirmed via follow-up.',
-        discoveryMethod: 'Transit',
-        hostStar: 'WASP-130',
-        stellarType: 'G6-type',
-        atmosphere: 'Likely H/He',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/gasgiant.webp'
-    },
-
-    'wasp-131b': {
-        name: 'WASP-131b',
-        type: 'Inflated Saturn-mass gas giant',
-        distance: 'Unknown',
-        discoveryYear: '2016',
-        mass: '0.27 Jupiter masses',
-        radius: '1.22 Jupiter radii',
-        temperature: 'Unknown',
-        orbit: '≈5 days',
-        orbitalRadius: 'Unknown',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'WASP-South detected; low mass but large radius.',
-        description: 'Low-mass but inflated Saturn-like planet.',
-        discoveryDetails: 'Detected by WASP-South and confirmed by follow-up.',
-        discoveryMethod: 'Transit',
-        hostStar: 'WASP-131',
-        stellarType: 'G-type',
-        atmosphere: 'Likely H/He inflated envelope',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/gasgiant.webp'
-    },
-
-    'wasp-132b': {
-        name: 'WASP-132b',
-        type: 'Cooler Hot-Jupiter / Warm gas giant',
-        distance: 'Unknown',
-        discoveryYear: '2016',
-        mass: '0.41 Jupiter masses',
-        radius: '0.87 Jupiter radii',
-        temperature: 'Unknown',
-        orbit: '7.1 days',
-        orbitalRadius: 'Unknown',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit detections; less irradiated gas giant.',
-        description: 'A less irradiated hot Jupiter compared to other WASP planets.',
-        discoveryDetails: 'Detected by WASP-South and confirmed.',
-        discoveryMethod: 'Transit',
-        hostStar: 'WASP-132',
-        stellarType: 'K4-type',
-        atmosphere: 'H/He',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/gasgiant.webp'
-    },
-
-    'wasp-139b': {
-        name: 'WASP-139b',
-        type: 'Super-Neptune',
-        distance: 'Unknown',
-        discoveryYear: '2016',
-        mass: '0.12 Jupiter masses',
-        radius: '0.80 Jupiter radii',
-        temperature: 'Unknown',
-        orbit: 'Unknown',
-        orbitalRadius: 'Unknown',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Low mass, moderately sized, detected by WASP-South.',
-        description: 'A super-Neptune detected by WASP-South.',
-        discoveryDetails: 'Detected by WASP-South.',
-        discoveryMethod: 'Transit',
-        hostStar: 'WASP-139',
-        stellarType: 'K-type',
-        atmosphere: 'Likely H/He with possibly heavier elements',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/neptunelike.webp'
-    },
-
-    'wasp-140b': {
-        name: 'WASP-140b',
-        type: 'Hot Jupiter',
-        distance: 'Unknown',
-        discoveryYear: '2016',
-        mass: '2.4 Jupiter masses',
-        radius: '1.4 Jupiter radii',
-        temperature: 'Unknown',
-        orbit: '2.2 days',
-        orbitalRadius: 'Unknown',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit detection in WASP-South; large mass and short period.',
-        description: 'Massive hot Jupiter with very short orbit.',
-        discoveryDetails: 'Detected by WASP-South.',
-        discoveryMethod: 'Transit',
-        hostStar: 'WASP-140',
-        stellarType: 'K0-type',
-        atmosphere: 'H/He gas giant',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/gasgiant.webp'
-    },
-
-    'wasp-141b': {
-        name: 'WASP-141b',
-        type: 'Hot Jupiter',
-        distance: 'Unknown',
-        discoveryYear: '2016',
-        mass: '2.7 Jupiter masses',
-        radius: '1.2 Jupiter radii',
-        temperature: 'Unknown',
-        orbit: '3.3 days',
-        orbitalRadius: 'Unknown',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Typical hot Jupiter, transit detected.',
-        description: 'Typical short-period hot Jupiter.',
-        discoveryDetails: 'Detected by WASP-South.',
-        discoveryMethod: 'Transit',
-        hostStar: 'WASP-141',
-        stellarType: 'F/G-type',
-        atmosphere: 'H/He',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/gasgiant.webp'
-    },
-
-    'wasp-142b': {
-        name: 'WASP-142b',
-        type: 'Inflated Hot Jupiter',
-        distance: 'Unknown',
-        discoveryYear: '2016',
-        mass: '0.84 Jupiter masses',
-        radius: '1.53 Jupiter radii',
-        temperature: 'Unknown',
-        orbit: '2.1 days',
-        orbitalRadius: 'Unknown',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit detection; large radius relative to mass.',
-        description: 'Inflated hot Jupiter with puffier envelope.',
-        discoveryDetails: 'Detected by WASP-South.',
-        discoveryMethod: 'Transit',
-        hostStar: 'WASP-142',
-        stellarType: 'F/G-type',
-        atmosphere: 'H/He inflated envelope',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/gasgiant.webp'
-    },
-
-    'wasp-158b': {
-        name: 'WASP-158b',
-        type: 'Massive Hot Jupiter',
-        distance: 'Unknown',
-        discoveryYear: '2018',
-        mass: '2.8 Jupiter masses',
-        radius: '1.10 Jupiter radii',
-        temperature: 'Unknown',
-        orbit: '3.66 days',
-        orbitalRadius: 'Unknown',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit detection; large mass; strong irradiation.',
-        description: 'Massive hot Jupiter with strong stellar irradiation.',
-        discoveryDetails: 'Detected by WASP-South.',
-        discoveryMethod: 'Transit',
-        hostStar: 'WASP-158',
-        stellarType: 'F6-type',
-        atmosphere: 'H/He',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/gasgiant.webp'
-    },
-
-    'wasp-159b': {
-        name: 'WASP-159b',
-        type: 'Inflated Hot Jupiter',
-        distance: 'Unknown',
-        discoveryYear: '2018',
-        mass: '0.55 Jupiter masses',
-        radius: '1.4 Jupiter radii',
-        temperature: 'Unknown',
-        orbit: '3.8 days',
-        orbitalRadius: 'Unknown',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit detection; inflated radius.',
-        description: 'Inflated hot Jupiter with low density.',
-        discoveryDetails: 'Detected by WASP-South.',
-        discoveryMethod: 'Transit',
-        hostStar: 'WASP-159',
-        stellarType: 'F9-type',
-        atmosphere: 'H/He puffier envelope',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/gasgiant.webp'
-    },
-
-    'wasp-168b': {
-        name: 'WASP-168b',
-        type: 'Inflated Hot Jupiter',
-        distance: 'Unknown',
-        discoveryYear: '2018',
-        mass: '0.42 Jupiter masses',
-        radius: '1.5 Jupiter radii',
-        temperature: 'Unknown',
-        orbit: '4.15 days',
-        orbitalRadius: 'Unknown',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit detection; low mass but very inflated.',
-        description: 'Very inflated hot Jupiter with low density.',
-        discoveryDetails: 'Detected by WASP-South.',
-        discoveryMethod: 'Transit',
-        hostStar: 'WASP-168',
-        stellarType: 'F9-type',
-        atmosphere: 'H/He inflated envelope',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/gasgiant.webp'
-    },
-
-    'wasp-172b': {
-        name: 'WASP-172b',
-        type: 'Inflated Hot Jupiter',
-        distance: 'Unknown',
-        discoveryYear: '2018',
-        mass: '0.5 Jupiter masses',
-        radius: '1.6 Jupiter radii',
-        temperature: 'Unknown',
-        orbit: '5.48 days',
-        orbitalRadius: 'Unknown',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit detection; inflated radius.',
-        description: 'Inflated hot Jupiter with extended atmosphere.',
-        discoveryDetails: 'Detected by WASP-South.',
-        discoveryMethod: 'Transit',
-        hostStar: 'WASP-172',
-        stellarType: 'F1-type',
-        atmosphere: 'H/He',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/gasgiant.webp'
-    },
-
-    'wasp-173Ab': {
-        name: 'WASP-173Ab',
-        type: 'Massive Hot Jupiter',
-        distance: 'Unknown',
-        discoveryYear: '2018',
-        mass: '3.7 Jupiter masses',
-        radius: '1.2 Jupiter radii',
-        temperature: 'Unknown',
-        orbit: '1.39 days',
-        orbitalRadius: 'Unknown',
-        habitable: false,
-        isExoplanet: true,
-        classificationReason: 'Transit detection; massive, short period.',
-        description: 'Very massive hot Jupiter with an extremely short orbit.',
-        discoveryDetails: 'Detected by WASP-South.',
-        discoveryMethod: 'Transit',
-        hostStar: 'WASP-173',
-        stellarType: 'G3-type',
-        atmosphere: 'H/He envelope',
-        lifePotential: 'None',
-        image: 'https://eyes.nasa.gov/apps/exo/assets/image/thumbnail/exoplanet/gasgiant.webp'
-    }
-};
-
-        // Current filter state
-        let currentFilter = 'all';
-        let filteredExoplanets = { ...exoplanets };
-
-        // Generate cards based on current filter
-        function generateCards() {
-            const cardsContainer = document.getElementById('cardsContainer');
-            cardsContainer.innerHTML = '';
-            
-            Object.keys(filteredExoplanets).forEach(key => {
-                const exo = filteredExoplanets[key];
-                const card = document.createElement('div');
-                card.className = 'col-12 col-sm-6 col-lg-4 col-xl-3';
-                card.innerHTML = `
+        Object.keys(filteredExoplanets).forEach((key) => {
+          const exo = filteredExoplanets[key];
+          const card = document.createElement("div");
+          card.className = "col-12 col-sm-6 col-lg-4 col-xl-3";
+          card.innerHTML = `
                     <div class="card h-100" onclick="showDetail('${key}')">
-                        <img src="${exo.image}" class="exoplanet-image" alt="${exo.name}">
+                        <img src="${exo.image}" class="exoplanet-image" alt="${
+            exo.name
+          }">
                         <div class="card-body">
                             <h5 class="card-title">${exo.name}</h5>
-                            <p class="card-text">${exo.description.substring(0, 120)}...</p>
+                            <p class="card-text">${exo.description.substring(
+                              0,
+                              120
+                            )}...</p>
                             <div class="d-flex justify-content-between align-items-center">
-                                <span class="distance-badge">${exo.distance}</span>
-                                <span class="text-muted">Discovered: ${exo.discoveryYear}</span>
+                                <span class="distance-badge">${
+                                  exo.distance
+                                }</span>
+                                <span class="text-muted">Discovered: ${
+                                  exo.discoveryYear
+                                }</span>
                             </div>
                         </div>
                         <div class="card-footer">
@@ -1754,223 +1649,248 @@
                         </div>
                     </div>
                 `;
-                cardsContainer.appendChild(card);
-            });
+          cardsContainer.appendChild(card);
+        });
+      }
+
+      // Apply filter to the exoplanets
+      function applyFilter(filter) {
+        currentFilter = filter;
+        if (filter === "all") {
+          filteredExoplanets = { ...exoplanets };
+        } else if (filter === "gas-giant") {
+          filteredExoplanets = Object.fromEntries(
+            Object.entries(exoplanets).filter(([key, exo]) =>
+              /gas giant|hot jupiter|saturn-like|inflated|ultra-hot jupiter/i.test(
+                exo.type
+              )
+            )
+          );
+        } else if (filter === "rocky") {
+          filteredExoplanets = Object.fromEntries(
+            Object.entries(exoplanets).filter(([key, exo]) =>
+              /rocky|terrestrial|earth-size|super-earth|mega-earth/i.test(
+                exo.type
+              )
+            )
+          );
+        } else if (filter === "habitable") {
+          filteredExoplanets = Object.fromEntries(
+            Object.entries(exoplanets).filter(
+              ([key, exo]) => exo.habitable === true
+            )
+          );
+        }
+        generateCards();
+        updateFilterStatus();
+      }
+
+      // Update the filter status text
+      function updateFilterStatus() {
+        const filterStatus = document.getElementById("filterStatus");
+        const count = Object.keys(filteredExoplanets).length;
+        let statusText = "";
+
+        switch (currentFilter) {
+          case "all":
+            statusText = `Showing: All Exoplanets (${count})`;
+            break;
+          case "gas-giant":
+            statusText = `Showing: Gas Giants (${count})`;
+            break;
+          case "rocky":
+            statusText = `Showing: Rocky Planets (${count})`;
+            break;
+          case "habitable":
+            statusText = `Showing: Potentially Habitable (${count})`;
+            break;
         }
 
-        // Apply filter to the exoplanets
-        function applyFilter(filter) {
-    currentFilter = filter;
-    if (filter === 'all') {
-        filteredExoplanets = { ...exoplanets };
-    } else if (filter === 'gas-giant') {
-        filteredExoplanets = Object.fromEntries(
-            Object.entries(exoplanets).filter(([key, exo]) => 
-                /gas giant|hot jupiter|saturn-like|inflated|ultra-hot jupiter/i.test(exo.type)
-            )
-        );
-    } else if (filter === 'rocky') {
-        filteredExoplanets = Object.fromEntries(
-            Object.entries(exoplanets).filter(([key, exo]) => 
-                /rocky|terrestrial|earth-size|super-earth|mega-earth/i.test(exo.type)
-            )
-        );
-    } else if (filter === 'habitable') {
-        filteredExoplanets = Object.fromEntries(
-            Object.entries(exoplanets).filter(([key, exo]) => 
-                exo.habitable === true
-            )
-        );
-    }
-    generateCards();
-    updateFilterStatus();
-}
+        filterStatus.textContent = statusText;
+      }
 
-        // Update the filter status text
-        function updateFilterStatus() {
-            const filterStatus = document.getElementById('filterStatus');
-            const count = Object.keys(filteredExoplanets).length;
-            let statusText = '';
-            
-            switch(currentFilter) {
-                case 'all':
-                    statusText = `Showing: All Exoplanets (${count})`;
-                    break;
-                case 'gas-giant':
-                    statusText = `Showing: Gas Giants (${count})`;
-                    break;
-                case 'rocky':
-                    statusText = `Showing: Rocky Planets (${count})`;
-                    break;
-                case 'habitable':
-                    statusText = `Showing: Potentially Habitable (${count})`;
-                    break;
-            }
-            
-            filterStatus.textContent = statusText;
-        }
-
-        // Function to show detail page
-        function showDetail(exoplanetId) {
-            const exoplanet = exoplanets[exoplanetId];
-            // Update detail page content
-            document.getElementById('detailImage').src = exoplanet.image;
-            document.getElementById('detailTitle').textContent = exoplanet.name;
-            document.getElementById('detailSubtitle').textContent = `Type: ${exoplanet.type} • Distance: ${exoplanet.distance}`;
-            document.getElementById('planetType').textContent = exoplanet.type;
-            document.getElementById('discoveryYear').textContent = `Discovered: ${exoplanet.discoveryYear}`;
-            document.getElementById('massValue').textContent = exoplanet.mass;
-            document.getElementById('radiusValue').textContent = exoplanet.radius;
-            document.getElementById('temperatureValue').textContent = exoplanet.temperature;
-            document.getElementById('orbitValue').textContent = exoplanet.orbit;
-            document.getElementById('descriptionText').textContent = exoplanet.description;
-            document.getElementById('discoveryDetails').textContent = exoplanet.discoveryDetails;
-            document.getElementById('discoveryMethod').textContent = exoplanet.discoveryMethod;
-            document.getElementById('discoveryTeam').textContent = exoplanet.discoveryTeam;
-            document.getElementById('publicationDate').textContent = exoplanet.publicationDate;
-            document.getElementById('distanceValue').textContent = exoplanet.distance;
-            document.getElementById('hostStar').textContent = exoplanet.hostStar;
-            document.getElementById('stellarType').textContent = exoplanet.stellarType;
-            document.getElementById('orbitalRadius').textContent = exoplanet.orbitalRadius;
-            document.getElementById('atmosphere').textContent = exoplanet.atmosphere;
-            document.getElementById('lifePotential').textContent = exoplanet.lifePotential;
-            // Handle classification
-            if (exoplanet.isExoplanet) {
-                document.getElementById('classificationBadge').className = 'classification-badge exoplanet-badge';
-                document.getElementById('classificationBadge').textContent = 'Confirmed Exoplanet';
-                document.getElementById('exoplanetDefinition').style.display = 'block';
-                document.getElementById('classificationReason').innerHTML = `
+      // Function to show detail page
+      function showDetail(exoplanetId) {
+        const exoplanet = exoplanets[exoplanetId];
+        // Update detail page content
+        document.getElementById("detailImage").src = exoplanet.image;
+        document.getElementById("detailTitle").textContent = exoplanet.name;
+        document.getElementById(
+          "detailSubtitle"
+        ).textContent = `Type: ${exoplanet.type} • Distance: ${exoplanet.distance}`;
+        document.getElementById("planetType").textContent = exoplanet.type;
+        document.getElementById(
+          "discoveryYear"
+        ).textContent = `Discovered: ${exoplanet.discoveryYear}`;
+        document.getElementById("massValue").textContent = exoplanet.mass;
+        document.getElementById("radiusValue").textContent = exoplanet.radius;
+        document.getElementById("temperatureValue").textContent =
+          exoplanet.temperature;
+        document.getElementById("orbitValue").textContent = exoplanet.orbit;
+        document.getElementById("descriptionText").textContent =
+          exoplanet.description;
+        document.getElementById("discoveryDetails").textContent =
+          exoplanet.discoveryDetails;
+        document.getElementById("discoveryMethod").textContent =
+          exoplanet.discoveryMethod;
+        document.getElementById("discoveryTeam").textContent =
+          exoplanet.discoveryTeam;
+        document.getElementById("publicationDate").textContent =
+          exoplanet.publicationDate;
+        document.getElementById("distanceValue").textContent =
+          exoplanet.distance;
+        document.getElementById("hostStar").textContent = exoplanet.hostStar;
+        document.getElementById("stellarType").textContent =
+          exoplanet.stellarType;
+        document.getElementById("orbitalRadius").textContent =
+          exoplanet.orbitalRadius;
+        document.getElementById("atmosphere").textContent =
+          exoplanet.atmosphere;
+        document.getElementById("lifePotential").textContent =
+          exoplanet.lifePotential;
+        // Handle classification
+        if (exoplanet.isExoplanet) {
+          document.getElementById("classificationBadge").className =
+            "classification-badge exoplanet-badge";
+          document.getElementById("classificationBadge").textContent =
+            "Confirmed Exoplanet";
+          document.getElementById("exoplanetDefinition").style.display =
+            "block";
+          document.getElementById("classificationReason").innerHTML = `
                     <div class="exoplanet-definition">
                         <h3>Why is ${exoplanet.name} classified as an Exoplanet?</h3>
                         <p>${exoplanet.classificationReason}</p>
                     </div>
                 `;
-            } else {
-                document.getElementById('classificationBadge').className = 'classification-badge not-exoplanet-badge';
-                document.getElementById('classificationBadge').textContent = 'Not an Exoplanet';
-                document.getElementById('exoplanetDefinition').style.display = 'none';
-                document.getElementById('classificationReason').innerHTML = `
+        } else {
+          document.getElementById("classificationBadge").className =
+            "classification-badge not-exoplanet-badge";
+          document.getElementById("classificationBadge").textContent =
+            "Not an Exoplanet";
+          document.getElementById("exoplanetDefinition").style.display = "none";
+          document.getElementById("classificationReason").innerHTML = `
                     <div class="not-exoplanet-reason">
                         <h3>Why is ${exoplanet.name} NOT classified as an Exoplanet?</h3>
                         <p>${exoplanet.classificationReason}</p>
                         <p>This object fails to meet one or more of the International Astronomical Union's criteria for exoplanet classification.</p>
                     </div>
                 `;
-            }
-            // Show detail page, hide main page
-            document.getElementById('mainPage').style.display = 'none';
-            document.getElementById('detailPage').style.display = 'block';
-            // Scroll to top
-            window.scrollTo(0, 0);
         }
+        // Show detail page, hide main page
+        document.getElementById("mainPage").style.display = "none";
+        document.getElementById("detailPage").style.display = "block";
+        // Scroll to top
+        window.scrollTo(0, 0);
+      }
 
-        // Function to show main page
-        function showMainPage() {
-            document.getElementById('mainPage').style.display = 'block';
-            document.getElementById('detailPage').style.display = 'none';
-        }
+      // Function to show main page
+      function showMainPage() {
+        document.getElementById("mainPage").style.display = "block";
+        document.getElementById("detailPage").style.display = "none";
+      }
 
-        // Initialize cards on page load
-        document.addEventListener('DOMContentLoaded', function() {
-            // Initialize with all exoplanets
-            applyFilter('all');
-            
-            // Filter toggle button functionality
-            const filterToggleBtn = document.getElementById('filterToggleBtn');
-            const filterOptions = document.getElementById('filterOptions');
-            
-            filterToggleBtn.addEventListener('click', function() {
-                filterOptions.classList.toggle('active');
-                filterToggleBtn.classList.toggle('rotated');
-            });
-            
-            // Filter buttons functionality
-            const filterButtons = document.querySelectorAll('.filter-btn');
-            filterButtons.forEach(button => {
-                button.addEventListener('click', function() {
-                    filterButtons.forEach(btn => btn.classList.remove('active'));
-                    this.classList.add('active');
-                    const filter = this.getAttribute('data-filter');
-                    applyFilter(filter);
-                });
-            });
-            
-            // Chatbot FAB functionality
-            const chatFAB = document.getElementById('chatFAB');
-            const chatbotModal = document.getElementById('chatbotModal');
-            const closeChat = document.getElementById('closeChat');
-            const userInput = document.getElementById('userInput');
-            const sendBtn = document.getElementById('sendBtn');
-            const chatMessages = document.getElementById('chatMessages');
-            
-            chatFAB.addEventListener('click', function() {
-                if (chatbotModal.style.display === 'flex') {
-                    chatbotModal.style.display = 'none';
-                } else {
-                    chatbotModal.style.display = 'flex';
-                }
-            });
-            
-            // Close chat functionality
-            closeChat.addEventListener('click', function() {
-                chatbotModal.style.display = 'none';
-            });
-            
-            // Send message functionality
-            function sendMessage() {
-                const message = userInput.value.trim();
-                if (message) {
-                    // Add user message
-                    const userMessageDiv = document.createElement('div');
-                    userMessageDiv.className = 'message user-message';
-                    userMessageDiv.textContent = message;
-                    chatMessages.appendChild(userMessageDiv);
-                    
-                    // Clear input
-                    userInput.value = '';
-                    
-                    // Scroll to bottom
-                    chatMessages.scrollTop = chatMessages.scrollHeight;
-                    
-                    // Simulate AI response after a short delay
-                    setTimeout(() => {
-                        const botResponses = [
-                            "I'm here to help you with any questions about exoplanets!",
-                            "That's an interesting question about exoplanets. Let me think about that.",
-                            "I can help you find information about the exoplanets on this page.",
-                            "Is there anything specific you'd like to know about these distant worlds?",
-                            "I'm an AI assistant designed to help you learn about exoplanets.",
-                            "Feel free to ask me anything about the exoplanets shown here."
-                        ];
-                        
-                        const randomResponse = botResponses[Math.floor(Math.random() * botResponses.length)];
-                        
-                        const botMessageDiv = document.createElement('div');
-                        botMessageDiv.className = 'message bot-message';
-                        botMessageDiv.textContent = randomResponse;
-                        chatMessages.appendChild(botMessageDiv);
-                        
-                        // Scroll to bottom
-                        chatMessages.scrollTop = chatMessages.scrollHeight;
-                    }, 1000);
-                }
-            }
-            
-            sendBtn.addEventListener('click', sendMessage);
-            
-            userInput.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    sendMessage();
-                }
-            });
+      // Initialize cards on page load
+      document.addEventListener("DOMContentLoaded", function () {
+        // Initialize with all exoplanets
+        applyFilter("all");
+
+        // Filter toggle button functionality
+        const filterToggleBtn = document.getElementById("filterToggleBtn");
+        const filterOptions = document.getElementById("filterOptions");
+
+        filterToggleBtn.addEventListener("click", function () {
+          filterOptions.classList.toggle("active");
+          filterToggleBtn.classList.toggle("rotated");
         });
-    document.getElementById("upload").addEventListener("click", function() {
-    window.location.href = "login.html"; // change to your target page
-    });
 
-    document.getElementById("learn").addEventListener("click", function() {
-    window.location.href = "universe.html"; // change to your target page
-  });
+        // Filter buttons functionality
+        const filterButtons = document.querySelectorAll(".filter-btn");
+        filterButtons.forEach((button) => {
+          button.addEventListener("click", function () {
+            filterButtons.forEach((btn) => btn.classList.remove("active"));
+            this.classList.add("active");
+            const filter = this.getAttribute("data-filter");
+            applyFilter(filter);
+          });
+        });
+
+        // Chatbot FAB functionality
+        const chatFAB = document.getElementById("chatFAB");
+        const chatbotModal = document.getElementById("chatbotModal");
+        const closeChat = document.getElementById("closeChat");
+        const userInput = document.getElementById("userInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const chatMessages = document.getElementById("chatMessages");
+
+        chatFAB.addEventListener("click", function () {
+          if (chatbotModal.style.display === "flex") {
+            chatbotModal.style.display = "none";
+          } else {
+            chatbotModal.style.display = "flex";
+          }
+        });
+
+        // Close chat functionality
+        closeChat.addEventListener("click", function () {
+          chatbotModal.style.display = "none";
+        });
+
+        // Send message functionality
+        function sendMessage() {
+          const message = userInput.value.trim();
+          if (message) {
+            // Add user message
+            const userMessageDiv = document.createElement("div");
+            userMessageDiv.className = "message user-message";
+            userMessageDiv.textContent = message;
+            chatMessages.appendChild(userMessageDiv);
+
+            // Clear input
+            userInput.value = "";
+
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Simulate AI response after a short delay
+            setTimeout(() => {
+              const botResponses = [
+                "I'm here to help you with any questions about exoplanets!",
+                "That's an interesting question about exoplanets. Let me think about that.",
+                "I can help you find information about the exoplanets on this page.",
+                "Is there anything specific you'd like to know about these distant worlds?",
+                "I'm an AI assistant designed to help you learn about exoplanets.",
+                "Feel free to ask me anything about the exoplanets shown here.",
+              ];
+
+              const randomResponse =
+                botResponses[Math.floor(Math.random() * botResponses.length)];
+
+              const botMessageDiv = document.createElement("div");
+              botMessageDiv.className = "message bot-message";
+              botMessageDiv.textContent = randomResponse;
+              chatMessages.appendChild(botMessageDiv);
+
+              // Scroll to bottom
+              chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 1000);
+          }
+        }
+
+        sendBtn.addEventListener("click", sendMessage);
+
+        userInput.addEventListener("keypress", function (e) {
+          if (e.key === "Enter") {
+            sendMessage();
+          }
+        });
+      });
+      document.getElementById("upload").addEventListener("click", function () {
+        window.location.href = "login.html"; // change to your target page
+      });
+
+      document.getElementById("learn").addEventListener("click", function () {
+        window.location.href = "universe.html"; // change to your target page
+      });
     </script>
-</body>
+  </body>
 </html>
