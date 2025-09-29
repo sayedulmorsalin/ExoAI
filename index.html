@@ -645,28 +645,6 @@
         </div>
       </div>
     </div>
-    <!-- FAB Button for AI Chatbot -->
-    <div class="fab" id="chatFAB">
-      <i class="fas fa-robot"></i>
-    </div>
-    <!-- Chatbot Modal -->
-    <div class="chatbot-modal" id="chatbotModal">
-      <div class="chatbot-header">
-        <h5>AI Assistant</h5>
-        <button class="close-chat" id="closeChat">&times;</button>
-      </div>
-      <div class="chatbot-messages" id="chatMessages">
-        <div class="message bot-message">
-          Hello! I'm your AI assistant. How can I help you today?
-        </div>
-      </div>
-      <div class="chatbot-input">
-        <input type="text" id="userInput" placeholder="Type your message..." />
-        <button id="sendBtn">
-          <i class="fas fa-paper-plane"></i>
-        </button>
-      </div>
-    </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
       // Full exoplanet data with real NASA images
@@ -1813,76 +1791,6 @@
             applyFilter(filter);
           });
         });
-
-        // Chatbot FAB functionality
-        const chatFAB = document.getElementById("chatFAB");
-        const chatbotModal = document.getElementById("chatbotModal");
-        const closeChat = document.getElementById("closeChat");
-        const userInput = document.getElementById("userInput");
-        const sendBtn = document.getElementById("sendBtn");
-        const chatMessages = document.getElementById("chatMessages");
-
-        chatFAB.addEventListener("click", function () {
-          if (chatbotModal.style.display === "flex") {
-            chatbotModal.style.display = "none";
-          } else {
-            chatbotModal.style.display = "flex";
-          }
-        });
-
-        // Close chat functionality
-        closeChat.addEventListener("click", function () {
-          chatbotModal.style.display = "none";
-        });
-
-        // Send message functionality
-        function sendMessage() {
-          const message = userInput.value.trim();
-          if (message) {
-            // Add user message
-            const userMessageDiv = document.createElement("div");
-            userMessageDiv.className = "message user-message";
-            userMessageDiv.textContent = message;
-            chatMessages.appendChild(userMessageDiv);
-
-            // Clear input
-            userInput.value = "";
-
-            // Scroll to bottom
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-
-            // Simulate AI response after a short delay
-            setTimeout(() => {
-              const botResponses = [
-                "I'm here to help you with any questions about exoplanets!",
-                "That's an interesting question about exoplanets. Let me think about that.",
-                "I can help you find information about the exoplanets on this page.",
-                "Is there anything specific you'd like to know about these distant worlds?",
-                "I'm an AI assistant designed to help you learn about exoplanets.",
-                "Feel free to ask me anything about the exoplanets shown here.",
-              ];
-
-              const randomResponse =
-                botResponses[Math.floor(Math.random() * botResponses.length)];
-
-              const botMessageDiv = document.createElement("div");
-              botMessageDiv.className = "message bot-message";
-              botMessageDiv.textContent = randomResponse;
-              chatMessages.appendChild(botMessageDiv);
-
-              // Scroll to bottom
-              chatMessages.scrollTop = chatMessages.scrollHeight;
-            }, 1000);
-          }
-        }
-
-        sendBtn.addEventListener("click", sendMessage);
-
-        userInput.addEventListener("keypress", function (e) {
-          if (e.key === "Enter") {
-            sendMessage();
-          }
-        });
       });
       document.getElementById("upload").addEventListener("click", function () {
         window.location.href = "login.html"; // change to your target page
@@ -1891,6 +1799,8 @@
       document.getElementById("learn").addEventListener("click", function () {
         window.location.href = "universe.html"; // change to your target page
       });
+        window.chtlConfig = { chatbotId: "7655123211" } </script>
+      <script async data-id="7655123211" id="chtl-script" type="text/javascript" src="https://chatling.ai/js/embed.js">
     </script>
   </body>
 </html>
